@@ -1,0 +1,173 @@
+import type { BookingFormat, BookingStatus, BookingZone, GalleryItem, MenuItem, ShowEvent, SiteContent } from '../data/content';
+
+export class ApiError extends Error {
+  status: number;
+  fields?: Record<string, string>;
+  constructor(message: string, status = 0, fields?: Record<string, string>) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...(options.headers as Record<string, string> | undefined) };
+  if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(path, { ...options, headers });
+  } catch {
+    throw new ApiError('Нет связи с сервером. Проверьте подключение к интернету и попробуйте ещё раз.', 0);
+  }
+  const text = await res.text();
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+  if (!res.ok) {
+    const payload = (data || {}) as { error?: string; fields?: Record<string, string> };
+    throw new ApiError(payload.error || `Ошибка запроса (${res.status})`, res.status, payload.fields);
+  }
+  return data as T;
+}
+
+export interface BookingPayload {
+  name: string;
+  contact: string;
+  date: string;
+  time: string;
+  format: BookingFormat;
+  zone: BookingZone;
+  guests: number;
+  occasion?: string;
+  wishes?: string;
+  consent: boolean;
+  company?: string;
+}
+
+export interface BookingResult {
+  ok: true;
+  booking: {
+    id: string;
+    status: BookingStatus;
+    date: string;
+    time: string;
+    guests: number;
+    format: BookingFormat;
+    zone: BookingZone;
+    createdAt: string;
+    notification: string;
+  };
+}
+
+export interface StatusResult {
+  ok: true;
+  booking: {
+    id: string;
+    status: BookingStatus;
+    date: string;
+    time: string;
+    guests: number;
+    format: BookingFormat;
+    zone: BookingZone;
+    adminNote: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+export interface AdminBooking {
+  id: string;
+  name: string;
+  contact: string;
+  date: string;
+  time: string;
+  format: BookingFormat;
+  zone: BookingZone;
+  guests: number;
+  occasion: string;
+  wishes: string;
+  status: BookingStatus;
+  adminNote: string;
+  createdAt: string;
+  updatedAt: string;
+  telegram: { status: string; error: string };
+}
+
+export interface AdminOverview {
+  counts: Record<BookingStatus, number>;
+  totalBookings: number;
+  events: number;
+  publishedEvents: number;
+  menu: number;
+  gallery: number;
+  telegramConfigured: boolean;
+  usingDefaultPassword: boolean;
+  recentBookings: AdminBooking[];
+}
+
+export interface AdminSettings {
+  telegram: {
+    hasToken: boolean;
+    tokenSource: 'cms' | 'env' | 'none';
+    tokenMasked: string;
+    chatId: string;
+    configured: boolean;
+  };
+  analytics: { yandexMetrikaId: string; googleAnalyticsId: string };
+}
+
+export type AdminEvent = ShowEvent & { published: boolean; order: number; createdAt?: string };
+export type AdminMenuItem = MenuItem & { published: boolean; order: number };
+export type AdminGalleryItem = GalleryItem & { published: boolean; order: number; poster?: string };
+
+export const api = {
+  getContent: () => request<SiteContent>('/api/content'),
+  createBooking: (payload: BookingPayload) => request<BookingResult>('/api/bookings', { method: 'POST', body: JSON.stringify(payload) }),
+  checkStatus: (id: string, contact: string) =>
+    request<StatusResult>('/api/bookings/status', { method: 'POST', body: JSON.stringify({ id, contact }) }),
+
+  adminLogin: (password: string) => request<{ ok: true; token: string; expiresAt: number }>('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) }),
+  adminMe: (token: string) => request<{ ok: true }>('/api/admin/me', {}, token),
+  adminOverview: (token: string) => request<AdminOverview>('/api/admin/overview', {}, token),
+  adminBookings: (token: string) => request<{ bookings: AdminBooking[] }>('/api/admin/bookings', {}, token),
+  adminUpdateBooking: (token: string, id: string, payload: { status: BookingStatus; adminNote: string }) =>
+    request<{ ok: true; booking: AdminBooking }>(`/api/admin/bookings/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }, token),
+  adminDeleteBooking: (token: string, id: string) =>
+    request<{ ok: true }>(`/api/admin/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' }, token),
+
+  adminEvents: (token: string) => request<{ events: AdminEvent[] }>('/api/admin/events', {}, token),
+  adminCreateEvent: (token: string, payload: Partial<AdminEvent>) =>
+    request<{ ok: true; event: AdminEvent }>('/api/admin/events', { method: 'POST', body: JSON.stringify(payload) }, token),
+  adminUpdateEvent: (token: string, id: string, payload: Partial<AdminEvent>) =>
+    request<{ ok: true; event: AdminEvent }>(`/api/admin/events/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }, token),
+  adminDeleteEvent: (token: string, id: string) =>
+    request<{ ok: true }>(`/api/admin/events/${encodeURIComponent(id)}`, { method: 'DELETE' }, token),
+
+  adminMenu: (token: string) => request<{ menu: AdminMenuItem[] }>('/api/admin/menu', {}, token),
+  adminCreateMenuItem: (token: string, payload: Partial<AdminMenuItem>) =>
+    request<{ ok: true; item: AdminMenuItem }>('/api/admin/menu', { method: 'POST', body: JSON.stringify(payload) }, token),
+  adminUpdateMenuItem: (token: string, id: string, payload: Partial<AdminMenuItem>) =>
+    request<{ ok: true; item: AdminMenuItem }>(`/api/admin/menu/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }, token),
+  adminDeleteMenuItem: (token: string, id: string) =>
+    request<{ ok: true }>(`/api/admin/menu/${encodeURIComponent(id)}`, { method: 'DELETE' }, token),
+
+  adminGallery: (token: string) => request<{ gallery: AdminGalleryItem[] }>('/api/admin/gallery', {}, token),
+  adminCreateGalleryItem: (token: string, payload: Partial<AdminGalleryItem>) =>
+    request<{ ok: true; item: AdminGalleryItem }>('/api/admin/gallery', { method: 'POST', body: JSON.stringify(payload) }, token),
+  adminUpdateGalleryItem: (token: string, id: string, payload: Partial<AdminGalleryItem>) =>
+    request<{ ok: true; item: AdminGalleryItem }>(`/api/admin/gallery/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) }, token),
+  adminDeleteGalleryItem: (token: string, id: string) =>
+    request<{ ok: true }>(`/api/admin/gallery/${encodeURIComponent(id)}`, { method: 'DELETE' }, token),
+
+  adminSettings: (token: string) => request<AdminSettings>('/api/admin/settings', {}, token),
+  adminUpdateSettings: (token: string, payload: { telegram?: { botToken?: string; chatId?: string; clearToken?: boolean }; analytics?: { yandexMetrikaId?: string; googleAnalyticsId?: string } }) =>
+    request<{ ok: true }>('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }, token),
+  adminTestTelegram: (token: string) => request<{ ok: true; message: string }>('/api/admin/settings/telegram-test', { method: 'POST' }, token),
+};

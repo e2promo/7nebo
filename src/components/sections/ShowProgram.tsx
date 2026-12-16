@@ -1,0 +1,202 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Clock } from 'lucide-react';
+import { SHOW_CARDS, type BookingZone, type ShowEvent } from '../../data/content';
+import { formatDateRu } from '../../lib/hooks';
+import { track } from '../../lib/analytics';
+import { useBooking } from '../../context/BookingContext';
+import { Reveal } from '../ui/Reveal';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const FILTERS: { id: string; label: string }[] = [
+  { id: 'all', label: 'Вся афиша' },
+  { id: 'lounge', label: 'Лаунж' },
+  { id: 'show', label: 'Шоу' },
+  { id: 'weekend', label: 'Выходные' },
+  { id: 'private', label: 'Приватно' },
+];
+
+const CATEGORY_LABELS: Record<ShowEvent['category'], string> = {
+  lounge: 'Лаунж',
+  show: 'Шоу',
+  weekend: 'Выходные',
+  private: 'Приватно',
+  event: 'Событие',
+};
+
+function zoneForEvent(ev: ShowEvent): BookingZone {
+  if (ev.format === 'show' || ev.format === 'lounge') return 'hall';
+  if (ev.format === 'private') return 'chillout';
+  return 'event';
+}
+
+export function ShowProgram({ events }: { events: ShowEvent[] }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { openBooking } = useBooking();
+  const [filter, setFilter] = useState('all');
+
+  const list = useMemo(() => (events && events.length ? events : []), [events]);
+  const filtered = useMemo(() => (filter === 'all' ? list : list.filter((e) => e.category === filter)), [list, filter]);
+  const availableFilters = useMemo(() => FILTERS.filter((f) => f.id === 'all' || list.some((e) => e.category === f.id)), [list]);
+
+  useEffect(() => {
+    if (reduced || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.show-card');
+      cards.forEach((card, i) => {
+        const img = card.querySelector<HTMLElement>('.show-card-img');
+        if (img) {
+          gsap.fromTo(
+            img,
+            { yPercent: i % 2 === 0 ? -6 : -10, scale: 1.14 },
+            {
+              yPercent: i % 2 === 0 ? 6 : 10,
+              scale: 1.06,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 0.7 },
+            },
+          );
+        }
+        gsap.fromTo(
+          card,
+          { y: i % 2 === 0 ? 34 : 70 },
+          {
+            y: i % 2 === 0 ? -18 : -40,
+            ease: 'none',
+            scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
+          },
+        );
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [reduced]);
+
+  return (
+    <section id="show" className="section show-program" ref={sectionRef}>
+      <div className="container">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">Шоу-программа</span>
+            <h2 className="section-title">
+              Каждый вечер — <em>новая премьера</em>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1} className="section-lead">
+            <p>Профессиональные артисты, костюмированные номера, хореография и живой вокал. С 22:00 основной зал превращается в сцену, а каждый гость становится главным героем.</p>
+          </Reveal>
+        </div>
+
+        <div className="show-grid">
+          {SHOW_CARDS.map((card, i) => (
+            <article className={`show-card show-card--${i + 1}`} key={card.title}>
+              <div className="show-card-media">
+                <img className="show-card-img" src={card.image} alt={card.alt} loading="lazy" decoding="async" />
+                <div className="show-card-shade" aria-hidden="true" />
+                <span className="show-card-index">0{i + 1}</span>
+              </div>
+              <div className="show-card-body">
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="playbill" id="playbill">
+          <div className="playbill-head">
+            <Reveal>
+              <span className="eyebrow">Афиша</span>
+              <h3 className="playbill-title">
+                Ближайшие <em>премьеры</em>
+              </h3>
+            </Reveal>
+            <Reveal delay={0.08} className="playbill-note">
+              <p>Форматы вечера подтверждены правилами клуба. Специальные события и точные даты публикует администратор — следите за афишей.</p>
+            </Reveal>
+          </div>
+
+          {availableFilters.length > 1 && (
+            <div className="playbill-filters" role="tablist" aria-label="Фильтр афиши">
+              {availableFilters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === f.id}
+                  className={`filter-chip ${filter === f.id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setFilter(f.id);
+                    track('playbill_filter', { filter: f.id });
+                  }}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filtered.length === 0 ? (
+            <div className="playbill-empty">
+              <p>События в этой категории скоро появятся. Полная афиша — у администратора при бронировании.</p>
+            </div>
+          ) : (
+            <motion.div className="playbill-grid" layout>
+              <AnimatePresence mode="popLayout">
+                {filtered.map((ev) => {
+                  const when = ev.date ? formatDateRu(ev.date) : ev.dateLabel;
+                  return (
+                    <motion.article
+                      key={ev.id}
+                      layout
+                      className="event-poster"
+                      initial={{ opacity: 0, y: reduced ? 0 : 24, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: reduced ? 0.15 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <div className="event-poster-media">
+                        <img src={ev.image} alt={ev.title} loading="lazy" decoding="async" />
+                        <div className="event-poster-shade" aria-hidden="true" />
+                        <div className="event-poster-top">
+                          <span className="event-poster-date">{when}</span>
+                          <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
+                        </div>
+                        <div className="event-poster-time">
+                          <Clock size={14} /> {ev.time}
+                        </div>
+                      </div>
+                      <div className="event-poster-body">
+                        <h4>{ev.title}</h4>
+                        <p>{ev.description}</p>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm event-poster-btn"
+                          onClick={() => {
+                            track('event_book', { id: ev.id, title: ev.title });
+                            openBooking({
+                              format: ev.format,
+                              zone: zoneForEvent(ev),
+                              time: ev.time.startsWith('22') ? '22:00' : ev.format === 'lounge' ? '19:00' : '20:00',
+                              source: `playbill_${ev.id}`,
+                            });
+                          }}
+                        >
+                          Забронировать <ArrowUpRight size={15} />
+                        </button>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </AnimatePresence>
+            </motion.div>
+          )}
+          <p className="playbill-legal">Заявка с сайта носит предварительный характер. Бронирование считается подтверждённым только после проверки администратором.</p>
+        </div>
+      </div>
+    </section>
+  );
+}

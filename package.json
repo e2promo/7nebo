@@ -1,0 +1,44 @@
+{
+  "name": "7nebo-premium-club",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "7 НЕБО — премиальный сайт шоу-клуба в Донецке: 3D, кинематографическая прокрутка, бронирование и CMS.",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"node server/index.js\" \"vite --host 127.0.0.1\"",
+    "dev:web": "vite --host 127.0.0.1",
+    "dev:api": "node server/index.js",
+    "build": "tsc --noEmit && vite build",
+    "vercel-build": "npm run build",
+    "start": "node server/index.js",
+    "preview": "vite preview --host 127.0.0.1",
+    "optimize:images": "python scripts/optimize_images.py"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@fontsource/manrope": "5.3.2",
+    "@react-three/drei": "10.0.7",
+    "@react-three/fiber": "9.1.2",
+    "dotenv": "16.5.0",
+    "express": "4.21.2",
+    "framer-motion": "12.23.12",
+    "gsap": "3.13.0",
+    "lucide-react": "0.468.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "0.170.0",
+    "@vitejs/plugin-react": "4.4.1",
+    "concurrently": "9.1.2",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  },
+  "overrides": {
+    "motion-dom": "12.23.12",
+    "motion-utils": "12.23.6"
+  }
+}

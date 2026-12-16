@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080607" />
+    <meta name="color-scheme" content="dark" />
+    <title>7 НЕБО — шоу-клуб в Донецке | Ресторан, лаундж, караоке, шоу</title>
+    <meta
+      name="description"
+      content="7 НЕБО — премиальный шоу-клуб в Донецке: ресторан европейской и паназиатской кухни, лаундж, караоке, авторский бар, кальяны, театрализованные шоу и 5 приватных Chill-out студий. 18+"
+    />
+    <meta
+      name="keywords"
+      content="7 НЕБО, шоу-клуб Донецк, ресторан Донецк, лаундж Донецк, караоке Донецк, Go-Go шоу, эротическое шоу, приватные студии, Chill-out, авторский бар, кальяны, день рождения Донецк, корпоратив Донецк"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/oranienbaum.typeface.json" as="fetch" crossorigin="anonymous" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="7 НЕБО" />
+    <meta property="og:title" content="7 НЕБО — твой вечер на седьмом небе" />
+    <meta
+      property="og:description"
+      content="Ресторан. Лаундж. Караоке. Шоу, которое невозможно забыть. Премиальное пространство в Донецке. 18+"
+    />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="7 НЕБО — шоу-клуб в Донецке" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="7 НЕБО — твой вечер на седьмом небе" />
+    <meta
+      name="twitter:description"
+      content="Ресторан. Лаундж. Караоке. Шоу, которое невозможно забыть. Донецк. 18+"
+    />
+    <meta name="twitter:image" content="__SITE_URL__/images/og-image.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "NightClub",
+        "name": "7 НЕБО",
+        "alternateName": "Шоу-клуб 7 НЕБО",
+        "description": "Премиальный шоу-клуб в Донецке: ресторан европейской и паназиатской кухни, лаундж, караоке, авторский бар, кальянное меню, театрализованные Go-Go-шоу, Crazy Menu и пять приватных Chill-out студий. 18+",
+        "url": "__SITE_URL__/",
+        "image": "__SITE_URL__/images/og-image.jpg",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Донецк",
+          "addressCountry": "RU"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Донецк"
+        },
+        "slogan": "Выше привычного. Ближе к желаниям.",
+        "knowsLanguage": "ru",
+        "isAccessibleForFree": false,
+        "publicAccess": true,
+        "amenityFeature": [
+          { "@type": "LocationFeatureSpecification", "name": "Ресторан", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Lounge", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Караоке", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Шоу-программа", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Авторский бар", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Кальянное меню", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Chill-out студии", "value": true }
+        ]
+      }
+    </script>
+
+    <style>
+      html { background: #080607; }
+      body { margin: 0; background: #080607; color: #fff; }
+      #boot {
+        position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(ellipse at 50% 35%, #2a0509 0%, #080607 62%);
+        transition: opacity .6s ease, visibility .6s ease;
+      }
+      #boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
+      #boot .b-inner { text-align: center; }
+      #boot .b-mark { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 8vw, 76px); letter-spacing: .06em; color: #fff; }
+      #boot .b-mark img { display: block; width: auto; height: clamp(52px, 9vw, 82px); object-fit: contain; }
+      #boot .b-mark span { color: #C6A15B; }
+      #boot .b-sub { margin-top: 14px; font: 500 11px/1.4 Arial, sans-serif; letter-spacing: .42em; color: #C6A15B; text-transform: uppercase; }
+      #boot .b-line { width: 160px; height: 1px; margin: 22px auto 0; background: rgba(255,255,255,.14); overflow: hidden; }
+      #boot .b-line::after { content: ''; display: block; width: 40%; height: 100%; background: #C6A15B; animation: bootslide 1.2s ease-in-out infinite; }
+      @keyframes bootslide { 0% { transform: translateX(-110%); } 100% { transform: translateX(360%); } }
+      #boot .b-error { max-width: min(620px, calc(100vw - 48px)); padding: 0 24px; }
+      #boot .b-error h1 { margin: 18px 0 16px; font: 500 clamp(20px, 3vw, 30px)/1.2 Georgia, 'Times New Roman', serif; color: #fff; }
+      #boot .b-error p { margin: 8px 0; font: 400 14px/1.7 Arial, sans-serif; color: rgba(255,255,255,.72); }
+      #boot .b-error code { display: inline-block; margin-top: 4px; padding: 6px 10px; border: 1px solid rgba(198,161,91,.35); background: rgba(0,0,0,.3); color: #E8C883; font: 600 13px/1.4 Consolas, monospace; }
+      #boot .b-error .b-line { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot" aria-hidden="true">
+      <div class="b-inner">
+        <div class="b-mark"><img src="/images/logo-wing.webp" alt="" /><span>НЕБО</span></div>
+        <div class="b-sub">Шоу-клуб · Донецк</div>
+        <div class="b-line"></div>
+      </div>
+    </div>
+    <noscript>
+      <div style="padding: 48px; text-align: center; font-family: Georgia, serif">
+        <h1>7 НЕБО — шоу-клуб в Донецке</h1>
+        <p>Для работы интерактивного сайта включите JavaScript. Ресторан, лаундж, караоке, шоу-программа и приватные студии. 18+</p>
+      </div>
+    </noscript>
+
+    <script>
+      (function () {
+        var boot = document.getElementById('boot');
+        function showProblem(title, lines) {
+          if (!boot) return;
+          boot.classList.remove('done');
+          boot.setAttribute('aria-hidden', 'false');
+          boot.innerHTML =
+            '<div class="b-inner b-error">' +
+            '<div class="b-mark"><img src="/images/logo-wing.webp" alt="" /><span>НЕБО</span></div>' +
+            '<h1>' + title + '</h1>' +
+            lines.map(function (line) { return '<p>' + line + '</p>'; }).join('') +
+            '</div>';
+        }
+
+        // index.html — точка входа сборщика, а не автономная страница.
+        if (window.location.protocol === 'file:') {
+          showProblem('Сайт нужно открывать через локальный сервер', [
+            'Файл index.html нельзя открывать двойным щелчком: браузер блокирует загрузку модулей и ресурсов.',
+            'В папке проекта выполните: <code>npm run dev</code>',
+            'Затем откройте <code>http://127.0.0.1:5173/</code>',
+            'Для production: <code>npm run build</code>, затем <code>npm start</code> и <code>http://127.0.0.1:3000/</code>'
+          ]);
+          return;
+        }
+
+        // Предохранитель: если приложение не смонтировалось, не показываем вечную загрузку.
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          var currentBoot = document.getElementById('boot');
+          if (!currentBoot || currentBoot.classList.contains('done')) return;
+          if (root && root.childElementCount > 0) return;
+          showProblem('Не удалось запустить приложение', [
+            'Убедитесь, что запущен локальный сервер: <code>npm run dev</code>',
+            'Если открыта папка dist/, используйте <code>npm start</code>.',
+            'После запуска сервера обновите страницу.'
+          ]);
+        }, 12000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
