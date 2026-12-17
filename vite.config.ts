@@ -21,8 +21,17 @@ export default defineConfig({
         // оставляем плейсхолдер: server/index.js заменит его на реальный адрес
         // при каждом запросе, поэтому canonical не окажется localhost.
         if (hasSiteUrl || process.env.NODE_ENV !== 'production') {
-          return html.replaceAll('__SITE_URL__', siteUrl);
+          html = html.replaceAll('__SITE_URL__', siteUrl);
         }
+
+        // Критические стили первого экрана уже инлайновые в index.html.
+        // Основной CSS грузим асинхронно, чтобы он не блокировал первую отрисовку
+        // на медленном интернете (FCP ~1.5c вместо ~10c).
+        html = html.replace(
+          /<link rel="stylesheet"[^>]*href="[^"]+\.css"[^>]*>/g,
+          (tag) => tag.replace('<link ', '<link media="print" onload="this.media=\'all\'" '),
+        );
+
         return html;
       },
     },

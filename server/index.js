@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +22,30 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '64kb' }));
+
+// ---------- gzip сжатие (критично для медленного интернета) ----------
+// Перехватываем res.send: он используется для HTML/JSON и для статики через
+// наш собственный static-handler ниже. Video/картинки не сжимаются.
+const COMPRESSIBLE = /\b(?:text\/|application\/(?:javascript|json|xml|ld\+json)|image\/svg\+xml|font\/)/i;
+const acceptsGzip = (req) => /(?:^|[\s,])gzip(?:$|[\s,;])/i.test(req.headers['accept-encoding'] || '');
+app.use((req, res, next) => {
+  if (!acceptsGzip(req)) return next();
+  const originalSend = res.send;
+  res.send = function (body) {
+    const type = String(res.getHeader('Content-Type') || '');
+    if (!COMPRESSIBLE.test(type) || res.getHeader('Content-Encoding') || body == null) {
+      return originalSend.call(this, body);
+    }
+    const buf = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+    const zipped = zlib.gzipSync(buf, { level: 6 });
+    if (zipped.length >= buf.length) return originalSend.call(this, body);
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    res.setHeader('Content-Length', zipped.length);
+    return originalSend.call(this, zipped);
+  };
+  next();
+});
 
 // ---------- basic security headers ----------
 app.use((req, res, next) => {
@@ -602,15 +627,26 @@ if (!DEV) {
   const DIST = path.join(ROOT, 'dist');
   const INDEX = path.join(DIST, 'index.html');
   if (fs.existsSync(INDEX)) {
-    app.use(
-      express.static(DIST, {
-        index: false,
-        setHeaders(res, filePath) {
-          if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-          else if (/\.(webp|jpg|jpeg|png|svg|woff2?|ttf)$/i.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=604800');
-        },
-      }),
-    );
+    // Собственный static-handler: отдаёт файлы через res.send, поэтому к
+    // текстовым ресурсам (JS/CSS) применяется gzip из middleware выше.
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      const rel = decodeURIComponent(req.path).replace(/^\/+/, '');
+      if (!rel || rel.includes('..')) return next();
+      const file = path.join(DIST, rel);
+      if (!file.startsWith(DIST + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
+      if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (/\.(webp|jpg|jpeg|png|svg|woff2?|ttf|mp4|webm)$/i.test(file)) res.setHeader('Cache-Control', 'public, max-age=604800');
+      const ext = path.extname(file).toLowerCase();
+      const compressible = /\.(?:js|css|html|json|xml|svg|txt|map)$/.test(ext);
+      if (compressible) {
+        res.type(ext);
+        res.send(fs.readFileSync(file));
+      } else {
+        res.type(ext);
+        fs.createReadStream(file).pipe(res);
+      }
+    });
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api')) return next();
       let html = fs.readFileSync(INDEX, 'utf8').replaceAll('__SITE_URL__', SITE_URL);
