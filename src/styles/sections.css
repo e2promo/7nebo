@@ -2253,7 +2253,7 @@
   .private-grid,
   .security-grid,
   .faq-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .philosophy-visual { max-width: 460px; margin: 0 auto 12px; }
@@ -2316,7 +2316,7 @@
     height: auto;
     padding: 72px 0 48px;
   }
-  .interior-head { grid-template-columns: 1fr; gap: 16px; }
+  .interior-head { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .interior-track {
     width: 100%;
     padding: 0 var(--gutter);

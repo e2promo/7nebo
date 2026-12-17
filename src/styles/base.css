@@ -529,7 +529,7 @@ ol {
     padding: 72px 0;
   }
   .section-head {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     align-items: start;
     margin-bottom: 36px;
@@ -547,5 +547,50 @@ ol {
     min-height: 54px;
     padding: 0 24px;
     font-size: 11px;
+  }
+}
+
+/* Узкие телефоны: длинные подписи кнопок переносятся, ничего не выходит за экран. */
+@media (max-width: 560px) {
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .btn-block {
+    width: 100%;
+  }
+  .menu-board {
+    padding: 20px 16px;
+  }
+  .menu-board-foot .btn {
+    align-self: stretch;
+    width: 100%;
+  }
+}
+
+/* Очень узкие экраны (например, Galaxy Fold 280px): уменьшаем заголовки
+   и включаем переносы по слогам, чтобы длинные слова не ломались посередине. */
+@media (max-width: 360px) {
+  :root {
+    --gutter: 16px;
+  }
+  .section-title {
+    font-size: clamp(1.9rem, 9vw, 2.45rem);
+  }
+  .booking-head h2,
+  .booking-success h2,
+  .booking-status h2,
+  .rules-head h2 {
+    font-size: clamp(1.6rem, 8vw, 2rem);
+  }
+  .hero-title {
+    font-size: clamp(2.1rem, 11vw, 3rem);
+  }
+  h1, h2, h3, h4, p, .section-title, .hero-title, .final-cta-title {
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 }

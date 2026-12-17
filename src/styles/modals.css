@@ -887,3 +887,15 @@
 @media (prefers-reduced-motion: reduce) {
   .modal-close { transition: none; }
 }
+
+/* Узкие телефоны: заголовок бронирования не ломается посередине слова. */
+@media (max-width: 360px) {
+  .booking-head h2,
+  .booking-success h2,
+  .booking-status h2 {
+    font-size: clamp(1.5rem, 7.5vw, 1.9rem);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .rules-head h2 { font-size: 1.5rem; }
+}
