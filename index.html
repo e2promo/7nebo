@@ -8,17 +8,21 @@
     <title>7 НЕБО — шоу-клуб в Донецке | Ресторан, лаундж, караоке, шоу</title>
     <meta
       name="description"
-      content="7 НЕБО — премиальный шоу-клуб в Донецке: ресторан европейской и паназиатской кухни, лаундж, караоке, авторский бар, кальяны, театрализованные шоу и 5 приватных Chill-out студий. 18+"
+      content="7 НЕБО — премиальный шоу-клуб в Донецке: ресторан, лаундж, караоке, авторский бар, кальяны, шоу и 5 Chill-out студий. Бронирование столов. 18+"
     />
     <meta
       name="keywords"
       content="7 НЕБО, шоу-клуб Донецк, ресторан Донецк, лаундж Донецк, караоке Донецк, Go-Go шоу, эротическое шоу, приватные студии, Chill-out, авторский бар, кальяны, день рождения Донецк, корпоратив Донецк"
     />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="ru" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/images/hero-final.webp" as="image" fetchpriority="high" />
     <link rel="preload" href="/fonts/oranienbaum.typeface.json" as="fetch" crossorigin="anonymous" />
 
     <meta property="og:type" content="website" />
@@ -31,6 +35,8 @@
     />
     <meta property="og:url" content="__SITE_URL__/" />
     <meta property="og:image" content="__SITE_URL__/images/og-image.jpg" />
+    <meta property="og:image:secure_url" content="__SITE_URL__/images/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="7 НЕБО — шоу-клуб в Донецке" />
@@ -45,33 +51,96 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "NightClub",
-        "name": "7 НЕБО",
-        "alternateName": "Шоу-клуб 7 НЕБО",
-        "description": "Премиальный шоу-клуб в Донецке: ресторан европейской и паназиатской кухни, лаундж, караоке, авторский бар, кальянное меню, театрализованные Go-Go-шоу, Crazy Menu и пять приватных Chill-out студий. 18+",
-        "url": "__SITE_URL__/",
-        "image": "__SITE_URL__/images/og-image.jpg",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Донецк",
-          "addressCountry": "RU"
-        },
-        "areaServed": {
-          "@type": "City",
-          "name": "Донецк"
-        },
-        "slogan": "Выше привычного. Ближе к желаниям.",
-        "knowsLanguage": "ru",
-        "isAccessibleForFree": false,
-        "publicAccess": true,
-        "amenityFeature": [
-          { "@type": "LocationFeatureSpecification", "name": "Ресторан", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Lounge", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Караоке", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Шоу-программа", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Авторский бар", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Кальянное меню", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Chill-out студии", "value": true }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "__SITE_URL__/#website",
+            "url": "__SITE_URL__/",
+            "name": "7 НЕБО",
+            "inLanguage": "ru",
+            "publisher": { "@id": "__SITE_URL__/#club" }
+          },
+          {
+            "@type": "NightClub",
+            "@id": "__SITE_URL__/#club",
+            "name": "7 НЕБО",
+            "alternateName": "Шоу-клуб 7 НЕБО",
+            "description": "Премиальный шоу-клуб в Донецке: ресторан европейской и паназиатской кухни, лаундж, караоке, авторский бар, кальянное меню, театрализованные Go-Go-шоу, Crazy Menu и пять приватных Chill-out студий. 18+",
+            "url": "__SITE_URL__/",
+            "image": "__SITE_URL__/images/og-image.jpg",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Донецк",
+              "addressCountry": "RU"
+            },
+            "areaServed": {
+              "@type": "City",
+              "name": "Донецк"
+            },
+            "slogan": "Выше привычного. Ближе к желаниям.",
+            "knowsLanguage": "ru",
+            "servesCuisine": ["Европейская", "Паназиатская"],
+            "acceptsReservations": true,
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": [
+                  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+                ],
+                "opens": "18:00",
+                "description": "Лаунж-караоке 18:00–22:00, с 22:00 — шоу-программа"
+              }
+            ],
+            "isAccessibleForFree": false,
+            "publicAccess": true,
+            "amenityFeature": [
+              { "@type": "LocationFeatureSpecification", "name": "Ресторан", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Lounge", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Караоке", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Шоу-программа", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Авторский бар", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Кальянное меню", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Chill-out студии", "value": true }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "__SITE_URL__/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Как забронировать стол или студию?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Заполните форму на сайте: выберите дату, время, формат, зону и количество гостей. Заявка поступит администратору. Бронирование считается подтверждённым только после проверки администратором — мы свяжемся с вами по указанному контакту."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Во сколько начинается шоу?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "С 18:00 до 22:00 клуб работает в формате лаунж-караоке. В 21:30 ведущий объявляет о смене формата, в 22:00 начинается шоу-программа. По выходным — шоу-события."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Можно ли прийти с компанией больше 8 человек?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Да. Основной зал вмещает до 100 гостей. Караоке-комната рассчитана на 8 человек, для больших компаний подойдут основной зал, приватная зона или мероприятие с арендой пространства."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Какие правила входа и дресс-код?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Вход с 18 лет при наличии документа. До 22:00 — мягкий дресс-код (smart casual), с 22:00 — smart casual / evening casual; спортивная и пляжная одежда не допускаются. Верхняя одежда остаётся в гардеробе. Полные правила — в разделе «Правила клуба»."
+                }
+              }
+            ]
+          }
         ]
       }
     </script>

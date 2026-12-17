@@ -14,7 +14,8 @@ const PORT = Number(process.env.PORT || (DEV ? 3001 : 3000));
 const HOST = process.env.HOST || '127.0.0.1';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '7nebo-admin';
 const SESSION_SECRET = process.env.SESSION_SECRET || '7nebo-dev-secret-change-me';
-const SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
+const VERCEL_URL = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
+const SITE_URL = (process.env.SITE_URL || VERCEL_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 
 const app = express();
 app.disable('x-powered-by');
@@ -570,28 +571,24 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'Метод API н�
 
 // ---------- SEO files + static (production) ----------
 function robotsTxt() {
-  return `User-agent: *\nAllow: /\nDisallow: /admin\nClean-parameter: utm_source, utm_medium, utm_campaign\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+  // Clean-param — корректная директива Яндекса (у Google она игнорируется).
+  // Фрагменты URL с # не индексируются: в карте только канонический корень.
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /api/',
+    'Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&fbclid&yclid',
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
+    '',
+  ].join('\n');
 }
 
 function sitemapXml() {
+  // Это одностраничный сайт: фрагменты (#section) не отправляются на сервер
+  // и поисковики считают их тем же URL, что и "/". В карте один канонический адрес.
   const today = todayMoscow();
-  const routes = [
-    ['', '1.0', 'weekly'],
-    ['#philosophy', '0.6', 'monthly'],
-    ['#directions', '0.9', 'monthly'],
-    ['#show', '0.9', 'weekly'],
-    ['#kitchen', '0.7', 'monthly'],
-    ['#karaoke', '0.8', 'monthly'],
-    ['#flirt', '0.6', 'monthly'],
-    ['#private', '0.8', 'monthly'],
-    ['#interior', '0.6', 'monthly'],
-    ['#events', '0.8', 'monthly'],
-    ['#security', '0.4', 'yearly'],
-  ];
-  const urls = routes
-    .map(([hash, priority, freq]) => `  <url><loc>${escapeXml(SITE_URL + '/' + hash)}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`)
-    .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escapeXml(SITE_URL + '/')}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`;
 }
 
 app.get('/robots.txt', (_req, res) => {

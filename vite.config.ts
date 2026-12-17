@@ -1,7 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const siteUrl = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// Vercel автоматически задаёт VERCEL_URL — используем его как запасной
+// публичный адрес, чтобы canonical не стал localhost даже без SITE_URL.
+const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
+const hasSiteUrl = Boolean(process.env.SITE_URL || vercelUrl);
+const siteUrl = (process.env.SITE_URL || vercelUrl || 'http://localhost:3000').replace(/\/+$/, '');
+
+if (!hasSiteUrl && process.env.NODE_ENV === 'production') {
+  console.warn('[seo] SITE_URL не задан — плейсхолдеры останутся в dist/index.html и будут подставлены сервером во время запроса. Для статического хостинга задайте SITE_URL при сборке (см. DEPLOY.md).');
+}
 
 export default defineConfig({
   plugins: [
@@ -9,7 +17,13 @@ export default defineConfig({
     {
       name: '7nebo-site-url',
       transformIndexHtml(html) {
-        return html.replaceAll('__SITE_URL__', siteUrl);
+        // В dev всегда подставляем локальный адрес. В production без SITE_URL
+        // оставляем плейсхолдер: server/index.js заменит его на реальный адрес
+        // при каждом запросе, поэтому canonical не окажется localhost.
+        if (hasSiteUrl || process.env.NODE_ENV !== 'production') {
+          return html.replaceAll('__SITE_URL__', siteUrl);
+        }
+        return html;
       },
     },
   ],
