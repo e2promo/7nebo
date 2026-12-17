@@ -28,11 +28,21 @@ import './styles/modals.css';
 
 import App from './App';
 
-// Статичный первый экран (shell) и заставка уже обработаны в index.html —
-// контент виден сразу, ещё до загрузки этого бандла. React просто заменяет
-// shell настоящим приложением при монтировании.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+function hideBoot() {
+  const boot = document.getElementById('boot');
+  if (!boot) return;
+  boot.classList.add('done');
+  window.setTimeout(() => boot.remove(), 750);
+}
+
+// Скрываем заставку как только React отрисовал первый кадр. Шрифты подгрузятся
+// через font-display:swap — ждать их перед показом контента не нужно.
+window.requestAnimationFrame(() => window.setTimeout(hideBoot, 60));
+// Предохранитель на случай, если rAF не сработал (фоновая вкладка).
+window.setTimeout(hideBoot, 600);
