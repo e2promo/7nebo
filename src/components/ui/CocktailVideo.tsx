@@ -37,11 +37,10 @@ export function CocktailVideo() {
         ref={videoRef}
         className="cocktail-video"
         poster="/images/cocktail-poster.webp"
-        autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
       >
         <source src="/video/cocktail.mp4" type="video/mp4" />
         <source src="/video/cocktail.webm" type="video/webm" />

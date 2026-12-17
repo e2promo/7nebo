@@ -1,5 +1,5 @@
 import { ArrowUpRight, Clock, MapPin, ShieldCheck } from 'lucide-react';
-import { BRAND, NAV_LINKS } from '../../data/content';
+import { BRAND, PRIMARY_NAV_LINKS } from '../../data/content';
 import { useBooking } from '../../context/BookingContext';
 import { track } from '../../lib/analytics';
 import { Logo } from '../ui/Logo';
@@ -29,7 +29,7 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
           <div className="footer-col">
             <h4>Навигация</h4>
             <ul>
-              {NAV_LINKS.map((l) => (
+              {PRIMARY_NAV_LINKS.map((l) => (
                 <li key={l.href}>
                   <a href={l.href}>{l.label}</a>
                 </li>

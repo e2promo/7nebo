@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { NAV_LINKS } from '../../data/content';
+import { NAV_LINKS, PRIMARY_NAV_LINKS } from '../../data/content';
 import { useLockBodyScroll } from '../../lib/hooks';
 import { track } from '../../lib/analytics';
 import { useBooking } from '../../context/BookingContext';
@@ -13,7 +13,7 @@ interface HeaderProps {
   onOpenRules: () => void;
 }
 
-const SECONDARY = new Set(['#philosophy', '#interior']);
+const SECONDARY = new Set(['#interior']);
 
 export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
   const { openBooking } = useBooking();
@@ -70,7 +70,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
           </a>
 
           <nav className="main-nav" aria-label="Основная навигация">
-            {NAV_LINKS.map((link) => (
+            {PRIMARY_NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}

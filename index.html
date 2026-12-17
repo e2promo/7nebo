@@ -22,8 +22,9 @@
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Логотип стартового экрана: маленький файл, загружается параллельно с CSS/JS -->
+    <link rel="preload" href="/images/logo-boot.webp" as="image" fetchpriority="high" />
     <link rel="preload" href="/images/hero-final.webp" as="image" fetchpriority="high" />
-    <link rel="preload" href="/fonts/oranienbaum.typeface.json" as="fetch" crossorigin="anonymous" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
@@ -173,7 +174,7 @@
     <div id="root"></div>
     <div id="boot" aria-hidden="true">
       <div class="b-inner">
-        <div class="b-mark"><img src="/images/logo-wing.webp" alt="" /><span>НЕБО</span></div>
+        <div class="b-mark"><img src="/images/logo-boot.webp" alt="" /><span>НЕБО</span></div>
         <div class="b-sub">Шоу-клуб · Донецк</div>
         <div class="b-line"></div>
       </div>
@@ -194,7 +195,7 @@
           boot.setAttribute('aria-hidden', 'false');
           boot.innerHTML =
             '<div class="b-inner b-error">' +
-            '<div class="b-mark"><img src="/images/logo-wing.webp" alt="" /><span>НЕБО</span></div>' +
+            '<div class="b-mark"><img src="/images/logo-boot.webp" alt="" /><span>НЕБО</span></div>' +
             '<h1>' + title + '</h1>' +
             lines.map(function (line) { return '<p>' + line + '</p>'; }).join('') +
             '</div>';

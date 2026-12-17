@@ -44,11 +44,10 @@ export function InViewVideo({ mp4, webm, poster, className = '' }: InViewVideoPr
         ref={videoRef}
         className="inview-video-el"
         poster={poster}
-        autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
       >
         <source src={mp4} type="video/mp4" />
         {webm && <source src={webm} type="video/webm" />}

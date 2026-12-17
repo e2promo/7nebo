@@ -77,6 +77,13 @@ export const NAV_LINKS = [
   { href: '#events', label: 'Мероприятия' },
 ];
 
+// Горизонтальная шапка и навигация в футере: без «Философии» и «Направлений»,
+// чтобы пункты помещались на экране. Оба раздела остаются на сайте и доступны
+// из мобильного меню (NAV_LINKS).
+export const PRIMARY_NAV_LINKS = NAV_LINKS.filter(
+  (link) => link.href !== '#philosophy' && link.href !== '#directions',
+);
+
 export const FORMAT_LABELS: Record<BookingFormat, string> = {
   lounge: 'Лаунж-караоке · 18:00–22:00',
   show: 'Шоу-программа · 22:00+',

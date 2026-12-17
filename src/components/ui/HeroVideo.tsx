@@ -50,12 +50,12 @@ export function HeroVideo() {
         autoPlay
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         onLoadedData={() => setReady(true)}
         onEnded={() => setEnded(true)}
       >
-        <source src="/video/hero.mp4" type="video/mp4" />
-        <source src="/video/hero.webm" type="video/webm" />
+        <source src="/video/hero-fast.mp4" type="video/mp4" />
+        <source src="/video/hero-fast.webm" type="video/webm" />
       </video>
       <div
         className={`hero-video-final ${ended ? 'is-visible' : ''}`}
