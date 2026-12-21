@@ -814,6 +814,7 @@ interface EventFormState {
   format: BookingFormat;
   description: string;
   image: string;
+  video: string;
   order: number;
   published: boolean;
 }
@@ -827,6 +828,7 @@ const EMPTY_EVENT: EventFormState = {
   format: 'show',
   description: '',
   image: '/images/showgirls-floor.webp',
+  video: '',
   order: 10,
   published: true,
 };
@@ -843,7 +845,7 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
     setCreating(true);
   };
   const openEdit = (ev: AdminEvent) => {
-    setForm({ title: ev.title, date: ev.date || '', dateLabel: ev.dateLabel || '', time: ev.time, category: ev.category, format: ev.format, description: ev.description || '', image: ev.image || '/images/showgirls-floor.webp', order: ev.order ?? 10, published: Boolean(ev.published) });
+    setForm({ title: ev.title, date: ev.date || '', dateLabel: ev.dateLabel || '', time: ev.time, category: ev.category, format: ev.format, description: ev.description || '', image: ev.image || '/images/showgirls-floor.webp', video: ev.video || '', order: ev.order ?? 10, published: Boolean(ev.published) });
     setEditing(ev);
     setCreating(true);
   };
@@ -865,6 +867,7 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
       format: form.format,
       description: form.description.trim(),
       image: form.image.trim(),
+      video: form.video.trim(),
       order: Number(form.order) || 0,
       published: form.published,
     };
@@ -915,7 +918,7 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
   return (
     <div className="admin-section">
       <div className="admin-toolbar">
-        <p className="admin-toolbar-text">Афиша на сайте: форматы вечера и специальные события. Если у события указана дата, она показывается вместо подписи «Ежедневно».</p>
+        <p className="admin-toolbar-text">Афиша на сайте: форматы вечера и специальные события. Для события можно загрузить постер и видео MP4 — оно воспроизведётся в карточке афиши вместо статичной картинки.</p>
         <button type="button" className="admin-btn admin-btn--silver" onClick={openCreate}>
           <Plus size={16} /> Добавить событие
         </button>
@@ -926,6 +929,7 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
           <article className={`admin-card ${!ev.published ? 'is-hidden' : ''}`} key={ev.id}>
             <div className="admin-card-media">
               <img src={ev.image} alt="" loading="lazy" />
+              {ev.video && <span className="admin-media-type">Видео</span>}
               {!ev.published && <span className="admin-card-draft">Черновик</span>}
             </div>
             <div className="admin-card-body">
@@ -1027,6 +1031,21 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
                 <span>Порядок</span>
                 <input type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} min={0} max={999} />
               </label>
+            </div>
+            <div className="admin-form-row">
+              <MediaUploadField
+                id="admin-event-videos"
+                label="Видео события (необязательно)"
+                value={form.video}
+                onChange={(video) => setForm({ ...form, video })}
+                accept="video/mp4,video/webm,video/quicktime"
+                placeholder="/uploads/media-....mp4 или https://..."
+                hint="MP4, WebM или MOV до 200 МБ. Видео заменит постер в афише; без видео остаётся изображение."
+                uploads={uploads}
+                onUploaded={onUploaded}
+                showToast={showToast}
+                handleError={handleError}
+              />
             </div>
             <label className="admin-check">
               <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />

@@ -588,14 +588,16 @@
   overflow: hidden;
 }
 
-.event-poster-media img {
+.event-poster-media img,
+.event-poster-media video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.7s var(--ease-out);
 }
 
-.event-poster:hover .event-poster-media img {
+.event-poster:hover .event-poster-media img,
+.event-poster:hover .event-poster-media video {
   transform: scale(1.06);
 }
 

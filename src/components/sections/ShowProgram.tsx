@@ -33,6 +33,49 @@ function zoneForEvent(ev: ShowEvent): BookingZone {
   return 'event';
 }
 
+/** Постер события: видео подгружается и играет только когда карточка в зоне видимости. */
+function EventMedia({ event }: { event: ShowEvent }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    if (!event.video) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setActive(true);
+      return;
+    }
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        setActive(visible);
+        if (visible) void node.play().catch(() => undefined);
+        else node.pause();
+      },
+      { rootMargin: '120px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [event.video]);
+
+  if (!event.video) {
+    return <img src={event.image} alt={event.title} loading="lazy" decoding="async" />;
+  }
+  return (
+    <video
+      ref={ref}
+      src={active ? event.video : undefined}
+      poster={event.image}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-label={event.title}
+    />
+  );
+}
+
 export function ShowProgram({ events }: { events: ShowEvent[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -159,7 +202,7 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
                       transition={{ duration: reduced ? 0.15 : 0.45, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="event-poster-media">
-                        <img src={ev.image} alt={ev.title} loading="lazy" decoding="async" />
+                        <EventMedia event={ev} />
                         <div className="event-poster-shade" aria-hidden="true" />
                         <div className="event-poster-top">
                           <span className="event-poster-date">{when}</span>

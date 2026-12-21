@@ -331,6 +331,7 @@ function cleanEvent(body, existing = {}) {
   const format = str(body.format ?? existing.format, 20);
   const description = str(body.description ?? existing.description, 800);
   const image = str(body.image ?? existing.image, 500);
+  const video = str(body.video ?? existing.video, 700);
   const published = body.published === undefined ? Boolean(existing.published ?? true) : Boolean(body.published);
   const order = Number.isFinite(Number(body.order ?? existing.order)) ? Number(body.order ?? existing.order) : 10;
   const errors = {};
@@ -341,10 +342,12 @@ function cleanEvent(body, existing = {}) {
   if (!EVENT_FORMATS.includes(format)) errors.format = 'Выберите формат для бронирования.';
   if (date && !isIsoDate(date)) errors.date = 'Дата должна быть в формате ГГГГ-ММ-ДД.';
   if (image && !/^(\/|https?:\/\/)/.test(image)) errors.image = 'Ссылка на изображение должна начинаться с «/» или «http(s)://».';
+  if (video && !/^(\/|https?:\/\/)/.test(video)) errors.video = 'Ссылка на видео должна начинаться с «/» или «http(s)://».';
+  if (video && !/\.(mp4|webm|mov)(\?.*)?$/i.test(video)) errors.video = 'Для видео события нужна прямая ссылка на MP4, WebM или MOV.';
   if (description.length > 800) errors.description = 'Описание не длиннее 800 символов.';
   return {
     errors,
-    data: { title, date, dateLabel: dateLabel || (date ? '' : 'Ежедневно'), time, category, format, description, image: image || '/images/showgirls-floor.webp', published, order },
+    data: { title, date, dateLabel: dateLabel || (date ? '' : 'Ежедневно'), time, category, format, description, image: image || '/images/showgirls-floor.webp', video, published, order },
   };
 }
 

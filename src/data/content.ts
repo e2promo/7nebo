@@ -26,6 +26,7 @@ export interface ShowEvent {
   format: BookingFormat;
   description: string;
   image: string;
+  video?: string;
   published?: boolean;
   order?: number;
   createdAt?: string;
