@@ -2267,6 +2267,13 @@
 .faq-question:hover,
 .faq-item.is-open .faq-question { color: var(--silver-light); }
 
+/* Длинный вопрос на узком экране: разрешаем перенос, чтобы текст не вылезал за кнопку. */
+.faq-question > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 .faq-question i {
   display: grid;
   place-items: center;
@@ -2777,4 +2784,11 @@
   .menu-page { padding-top: 96px; }
   .menu-page-grid { grid-template-columns: 1fr; }
   .menu-card-media { aspect-ratio: 16 / 10; }
+  /* Длинное слово «Гастрономическая» не влезает в мобильную ширину — уменьшаем кегль и разрешаем перенос. */
+  .menu-page-head .section-title {
+    font-size: clamp(1.55rem, 8vw, 2.4rem);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .menu-page-head .section-lead p { max-width: 100%; }
 }
