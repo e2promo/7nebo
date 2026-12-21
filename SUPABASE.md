@@ -20,7 +20,7 @@
 - триггер обновления `updated_at`;
 - публичный bucket `club-media` с лимитом 200 МБ и разрешёнными MIME-типами JPG, PNG, WebP, GIF, AVIF, MP4, WebM, MOV.
 
-RLS на таблице включён, политик нет: анонимные запросы к таблице запрещены, а сервер работает с `service_role`. Публичный bucket не требует политик `storage.objects` — чтение идёт через публичный URL.
+RLS на таблице включён, политик нет: анонимные запросы к таблице запрещены, а сервер работает с `service_role`. Если вы используете новый ключ `sb_secret_...`, скрипт дополнительно выдаёт права `SELECT/INSERT/UPDATE/DELETE` роли `service_role` — без этого в `/api/health` появится `HTTP 403 permission denied`. Публичный bucket не требует политик `storage.objects` — чтение идёт через публичный URL.
 
 Если вы хотите другие имена, задайте их переменными `SUPABASE_CMS_TABLE` и `SUPABASE_BUCKET` и измените скрипт соответствующим образом.
 
@@ -63,6 +63,8 @@ RLS на таблице включён, политик нет: анонимны�
 | --- | --- |
 | `Supabase вернул 401/403` | Неверный или отсутствующий `service_role` key; проверьте переменные и redeploy. |
 | `Supabase вернул 404` | Не создана таблица `cms_state` или bucket `club-media`; выполните SQL ещё раз. |
+| `HTTP 403: permission denied for table cms_state` | Роли `service_role` не выданы права на таблицу. Выполните SQL ещё раз — в скрипте есть `GRANT SELECT, INSERT, UPDATE, DELETE ON public.cms_state TO service_role;`. |
+| `HTTP 403: permission denied for table objects` | Нет прав на Storage. Выполните SQL ещё раз — в скрипте есть `GRANT ALL ON storage.objects TO service_role;` и `GRANT ALL ON storage.buckets TO service_role;`. |
 | `relation "storage.buckets" does not exist` | SQL выполняется не в том проекте или у пользователя нет прав; используйте аккаунт владельца проекта. |
 | Файл загружается, но не отображается | Bucket должен быть публичным; проверьте `public = true` в `storage.buckets`. |
 | Загрузка обрывается на 4,5 МБ | Старая сборка без прямой загрузки; убедитесь, что задеплоены актуальные `server/index.js`, `server/db.js` и `src/lib/api.ts`. |

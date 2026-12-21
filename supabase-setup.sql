@@ -12,6 +12,10 @@ create table if not exists public.cms_state (
 -- который обходит RLS. Анонимный доступ к таблице закрыт.
 alter table public.cms_state enable row level security;
 
+-- Новые secret keys работают от роли service_role: выдаём ей права явно.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.cms_state to service_role;
+
 -- 2. автообновление времени изменения (необязательно, но удобно)
 create or replace function public.touch_cms_state_updated_at()
 returns trigger
@@ -44,6 +48,10 @@ on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
+
+-- Новые secret keys работают от роли service_role: выдаём права и на Storage.
+grant all on storage.objects to service_role;
+grant all on storage.buckets to service_role;
 
 -- Политики storage.objects создавать НЕ нужно:
 -- загрузка/удаление идут с service_role, чтение — через публичный bucket.

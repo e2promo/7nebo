@@ -203,20 +203,46 @@ export const api = {
     ),
   adminUploadFile: async (token: string, file: File) => {
     const contentType = file.type || 'application/octet-stream';
+    type UploadResult = { ok: true; url: string; type: 'photo' | 'video'; name: string; size: number };
+    const directUpload = () => request<UploadResult>(
+      '/api/admin/upload',
+      { method: 'POST', body: file, headers: { 'Content-Type': contentType } },
+      token,
+    );
+
+    let signedError: unknown = null;
     try {
       // Supabase: браузер загружает файл сразу в Storage, без лимита тела Vercel.
       const sign = await api.adminUploadSigned(token, { contentType, size: file.size });
-      const res = await fetch(sign.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file });
-      if (!res.ok) throw new ApiError(`Не удалось загрузить файл в хранилище (${res.status})`, res.status);
+      if (!/^https?:\/\//i.test(sign.uploadUrl)) {
+        throw new ApiError('Supabase вернул некорректную ссылку для загрузки.', 0);
+      }
+      let res: Response;
+      try {
+        res = await fetch(sign.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file });
+      } catch (err) {
+        throw new ApiError(
+          `Не удалось загрузить файл в Supabase Storage: ${err instanceof Error ? err.message : String(err)}`,
+          0,
+        );
+      }
+      if (!res.ok) {
+        const body = (await res.text().catch(() => '')).slice(0, 300);
+        throw new ApiError(`Supabase Storage отклонил файл (${res.status})${body ? `: ${body}` : ''}`, res.status);
+      }
       return { ok: true as const, url: sign.publicUrl, type: sign.type, name: sign.name, size: file.size };
     } catch (err) {
-      // Локальный Node/VPS-режим не поддерживает подпись — отправляем файл на API как раньше.
-      if (!(err instanceof ApiError) || err.status !== 501) throw err;
-      return request<{ ok: true; url: string; type: 'photo' | 'video'; name: string; size: number }>(
-        '/api/admin/upload',
-        { method: 'POST', body: file, headers: { 'Content-Type': contentType } },
-        token,
-      );
+      signedError = err;
+      if (err instanceof ApiError && err.status === 501) return directUpload();
+      // Если прямая загрузка недоступна, пробуем старый путь — он сработает для небольших файлов.
+      try {
+        return await directUpload();
+      } catch (directErr) {
+        if (directErr instanceof ApiError && directErr.status === 413) {
+          throw new ApiError('Файл слишком большой для загрузки через Vercel. Проверьте настройки Supabase Storage.', 413);
+        }
+        throw signedError;
+      }
     }
   },
   adminDeleteUpload: (token: string, name: string) =>
