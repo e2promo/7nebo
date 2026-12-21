@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CalendarHeart, Menu } from 'lucide-react';
+import { CalendarHeart, Menu, Phone } from 'lucide-react';
+import { BRAND } from '../../data/content';
 import { useBooking } from '../../context/BookingContext';
 import { track } from '../../lib/analytics';
 
@@ -28,6 +29,16 @@ export function MobileBar({ onOpenMenu, menuOpen }: MobileBarProps) {
         <Menu size={18} />
         <span>Меню</span>
       </button>
+      <a
+        href={BRAND.phoneHref}
+        className="mobile-bar-call"
+        aria-label={`Позвонить: ${BRAND.phone}`}
+        tabIndex={shown ? 0 : -1}
+        onClick={() => track('cta_click', { place: 'mobile_bar_call' })}
+      >
+        <Phone size={17} />
+        <span>Позвонить</span>
+      </a>
       <button
         type="button"
         className="btn btn-silver mobile-bar-cta"

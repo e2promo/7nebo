@@ -561,8 +561,32 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
+  .mobile-bar-call {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 76px;
+    height: 52px;
+    border: 1px solid rgba(140, 142, 145, 0.32);
+    border-radius: 2px;
+    color: var(--silver-light);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .mobile-bar-call:hover,
+  .mobile-bar-call:focus-visible {
+    border-color: var(--silver);
+    color: #fff;
+  }
   .mobile-bar-cta {
     flex: 1;
+    min-width: 0;
     min-height: 52px;
     padding: 0 12px;
     font-size: 10.5px;
@@ -674,8 +698,11 @@
   .footer-bottom {
     font-size: 10px;
   }
-  .mobile-bar-menu {
-    width: 68px;
+  .mobile-bar-menu,
+  .mobile-bar-call {
+    width: 62px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
   }
   .mobile-bar-cta {
     font-size: 9.5px;
