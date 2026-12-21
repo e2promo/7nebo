@@ -164,7 +164,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
                     Правила клуба
                   </button>
                   <span>18:00–22:00 ужин и караоке · 22:00+ кабаре</span>
-                  <span>Донецк · 18+</span>
+                  <span>Донецк, проспект Ильича, 99Б · 18+</span>
                 </div>
               </motion.div>
             </div>

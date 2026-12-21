@@ -1085,11 +1085,12 @@ interface MenuFormState {
   description: string;
   price: string;
   image: string;
+  isNew: boolean;
   order: number;
   published: boolean;
 }
 
-const EMPTY_MENU: MenuFormState = { category: 'kitchen', name: '', description: '', price: '', image: '', order: 10, published: true };
+const EMPTY_MENU: MenuFormState = { category: 'kitchen', name: '', description: '', price: '', image: '', isNew: false, order: 10, published: true };
 
 function MenuTab({
   menu,
@@ -1121,7 +1122,7 @@ function MenuTab({
     setOpen(true);
   };
   const openEdit = (item: AdminMenuItem) => {
-    setForm({ category: item.category, name: item.name, description: item.description || '', price: item.price || '', image: item.image || '', order: item.order ?? 10, published: Boolean(item.published) });
+    setForm({ category: item.category, name: item.name, description: item.description || '', price: item.price || '', image: item.image || '', isNew: Boolean(item.isNew), order: item.order ?? 10, published: Boolean(item.published) });
     setEditing(item);
     setOpen(true);
   };
@@ -1130,7 +1131,7 @@ function MenuTab({
     e.preventDefault();
     if (saving) return;
     setSaving(true);
-    const payload = { category: form.category, name: form.name.trim(), description: form.description.trim(), price: form.price.trim(), image: form.image.trim(), order: Number(form.order) || 0, published: form.published };
+    const payload = { category: form.category, name: form.name.trim(), description: form.description.trim(), price: form.price.trim(), image: form.image.trim(), isNew: form.isNew, order: Number(form.order) || 0, published: form.published };
     try {
       await run(async () => {
         if (editing) {
@@ -1179,7 +1180,7 @@ function MenuTab({
     <div className="admin-section">
       <div className="admin-toolbar">
         <p className="admin-toolbar-text">
-          Меню на сайте изначально не заполнено — мы не публикуем неподтверждённые блюда и цены. Добавьте реальные позиции: они сразу появятся в блоке «Лаунж-бар». Пока позиций нет, на сайте показывается аккуратная заглушка с разделами кухни, бара и кальянов.
+          Меню на сайте изначально не заполнено — мы не публикуем неподтверждённые блюда и цены. Добавьте реальные позиции: они появятся на странице «Меню» (/menu). Отметьте позицию галочкой «Новинка» — она попадёт в блок «Новинки меню» на главной. Пока новинок нет, на сайте показывается аккуратная заглушка.
         </p>
         <button type="button" className="admin-btn admin-btn--silver" onClick={openCreate}>
           <Plus size={16} /> Добавить позицию
@@ -1225,6 +1226,7 @@ function MenuTab({
                   </td>
                   <td>
                     <strong>{item.name}</strong>
+                    {item.isNew && <span className="admin-flag admin-flag--new">Новинка</span>}
                   </td>
                   <td className="admin-td-desc">{item.description || '—'}</td>
                   <td>{item.price || '—'}</td>
@@ -1284,7 +1286,7 @@ function MenuTab({
               onChange={(image) => setForm({ ...form, image })}
               accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
               placeholder="/images/lounge.webp или https://..."
-              hint="JPG, PNG, WebP, GIF или AVIF до 15 МБ. Фото появится рядом с позицией в блоке «Лаунж-бар». Без фото позиция показывается текстом."
+              hint="JPG, PNG, WebP, GIF или AVIF до 15 МБ. Фото появится в карточке позиции на странице «Меню» и рядом с позицией в блоке на главной. Без фото позиция показывается текстом."
               uploads={uploads}
               onUploaded={onUploaded}
               showToast={showToast}
@@ -1300,6 +1302,10 @@ function MenuTab({
                 <span>Показывать на сайте</span>
               </label>
             </div>
+            <label className="admin-check">
+              <input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} />
+              <span>Новинка — показывать в блоке «Новинки меню» на главной</span>
+            </label>
             <div className="admin-form-actions">
               <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setOpen(false)} disabled={saving}>
                 Отмена

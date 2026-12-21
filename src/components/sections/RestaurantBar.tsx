@@ -13,7 +13,8 @@ const MENU_GROUPS: { id: MenuItem['category']; title: string; note: string }[] =
 
 export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
   const { openBooking } = useBooking();
-  const hasMenu = menu.length > 0;
+  const novelties = menu.filter((m) => m.isNew);
+  const hasMenu = novelties.length > 0;
 
   return (
     <section id="kitchen" className="section kitchen">
@@ -56,14 +57,14 @@ export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
                     <Wine size={13} /> Гастрономическая карта
                   </span>
                   <h3>
-                    Меню <em>вечера</em>
+                    Новинки <em>меню</em>
                   </h3>
                 </div>
 
                 {hasMenu ? (
                   <div className="menu-groups">
                     {MENU_GROUPS.map((group) => {
-                      const items = menu.filter((m) => m.category === group.id);
+                      const items = novelties.filter((m) => m.category === group.id);
                       if (!items.length) return null;
                       return (
                         <div className="menu-group" key={group.id}>

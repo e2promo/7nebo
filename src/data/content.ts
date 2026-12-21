@@ -39,6 +39,7 @@ export interface MenuItem {
   description: string;
   price: string;
   image?: string;
+  isNew?: boolean;
   published?: boolean;
   order?: number;
 }
@@ -65,6 +66,7 @@ export const BRAND = {
   name: '7 НЕБО',
   tagline: 'Выше привычного. Ближе к желаниям.',
   city: 'Донецк',
+  address: 'Донецк, проспект Ильича, 99Б',
   age: '18+',
   phone: '+7 983 707-77-70',
   phoneHref: 'tel:+79837077770',

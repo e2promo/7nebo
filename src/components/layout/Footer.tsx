@@ -62,7 +62,7 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
               <li>
                 <MapPin size={15} />
                 <span>
-                  <strong>Донецк</strong>, центр города · 400 м² · два этажа · приватные караоке-комнаты
+                  <strong>Донецк</strong>, проспект Ильича, 99Б · 400 м² · два этажа · приватные караоке-комнаты
                 </span>
               </li>
               <li>
@@ -82,7 +82,7 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
                 <span>Вход с 18 лет при наличии документа, удостоверяющего личность</span>
               </li>
             </ul>
-            <p className="footer-note">Точный адрес, условия бронирования и депозита озвучивает администратор при подтверждении заявки.</p>
+            <p className="footer-note">Условия бронирования и депозита озвучивает администратор при подтверждении заявки.</p>
           </div>
 
           <div className="footer-col footer-col--cta">
