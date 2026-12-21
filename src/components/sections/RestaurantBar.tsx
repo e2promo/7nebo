@@ -102,16 +102,21 @@ export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
 
                 <div className="menu-board-foot">
                   <p>Полная карта и цены — у администратора. Кальяны после 22:00 подаются в специально отведённых зонах по согласованию.</p>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => {
-                      track('cta_click', { place: 'menu_board' });
-                      openBooking({ format: 'lounge', zone: 'hall', time: '19:00', source: 'menu_board' });
-                    }}
-                  >
-                    Уточнить меню при бронировании <ArrowUpRight size={15} />
-                  </button>
+                  <div className="menu-board-actions">
+                    <a href="/menu" className="btn btn-ghost btn-sm">
+                      Открыть меню с фото <ArrowUpRight size={15} />
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        track('cta_click', { place: 'menu_board' });
+                        openBooking({ format: 'lounge', zone: 'hall', time: '19:00', source: 'menu_board' });
+                      }}
+                    >
+                      Уточнить меню при бронировании <ArrowUpRight size={15} />
+                    </button>
+                  </div>
                 </div>
               </div>
             </Reveal>

@@ -938,3 +938,26 @@
   }
   .rules-head h2 { font-size: 1.5rem; }
 }
+
+/* Лайтбокс фото меню: снимок блюда в полный размер. */
+.menu-lightbox { cursor: pointer; }
+.menu-lightbox .lightbox-top,
+.menu-lightbox .lightbox-stage { cursor: default; }
+
+.menu-lightbox-figure { max-width: min(1200px, calc(100% - 24px)); cursor: default; }
+.menu-lightbox-media { max-height: calc(100dvh - 190px); }
+
+.menu-lightbox-figure figcaption p {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.menu-lightbox-figure figcaption em {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--silver-light);
+}

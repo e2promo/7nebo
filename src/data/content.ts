@@ -77,7 +77,7 @@ export const NAV_LINKS = [
   { href: '#directions', label: 'Направления' },
   { href: '#show', label: 'Шоу и афиша' },
   { href: '#kitchen', label: 'Лаунж-бар' },
-  { href: '#menu', label: 'Меню' },
+  { href: '/menu', label: 'Меню' },
   { href: '#karaoke', label: 'Караоке' },
   { href: '#private', label: 'Приватные зоны' },
   { href: '#interior', label: 'Интерьер' },

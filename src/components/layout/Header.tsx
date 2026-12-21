@@ -15,6 +15,14 @@ interface HeaderProps {
 
 const SECONDARY = new Set(['#interior']);
 
+/** На внутренних страницах якоря ведут на главную: «/#show» вместо «#show». */
+function resolveHref(href: string): string {
+  if (typeof window === 'undefined') return href;
+  const onHome = window.location.pathname === '/' || window.location.pathname === '';
+  if (!onHome && href.startsWith('#')) return `/${href}`;
+  return href;
+}
+
 export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
   const { openBooking } = useBooking();
   const [scrolled, setScrolled] = useState(false);
@@ -65,7 +73,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${menuOpen ? 'is-menu-open' : ''}`}>
         <div className="container header-inner">
-          <a href="#top" className="header-logo" aria-label="7 НЕБО — в начало страницы" onClick={closeMenu}>
+          <a href={resolveHref('#top')} className="header-logo" aria-label="7 НЕБО — в начало страницы" onClick={closeMenu}>
             <Logo className="header-logo-svg" />
           </a>
 
@@ -73,7 +81,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
             {PRIMARY_NAV_LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={resolveHref(link.href)}
                 className={`nav-link ${active === link.href ? 'is-active' : ''} ${SECONDARY.has(link.href) ? 'nav-link--secondary' : ''}`}
               >
                 {link.label}
@@ -121,7 +129,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
                 {NAV_LINKS.map((link, i) => (
                   <motion.a
                     key={link.href}
-                    href={link.href}
+                    href={resolveHref(link.href)}
                     className="mobile-nav-link"
                     onClick={closeMenu}
                     initial={{ opacity: 0, y: 26 }}

@@ -4,6 +4,13 @@ import { useBooking } from '../../context/BookingContext';
 import { track } from '../../lib/analytics';
 import { Logo } from '../ui/Logo';
 
+function resolveHref(href: string): string {
+  if (typeof window === 'undefined') return href;
+  const onHome = window.location.pathname === '/' || window.location.pathname === '';
+  if (!onHome && href.startsWith('#')) return `/${href}`;
+  return href;
+}
+
 export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
   const { openBooking } = useBooking();
   const year = new Date().getFullYear();
@@ -13,7 +20,7 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <a href="#top" className="footer-logo" aria-label="7 НЕБО — наверх">
+            <a href={resolveHref('#top')} className="footer-logo" aria-label="7 НЕБО — наверх">
               <Logo />
             </a>
             <p className="footer-tagline">{BRAND.tagline}</p>
@@ -31,7 +38,7 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
             <ul>
               {PRIMARY_NAV_LINKS.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href}>{l.label}</a>
+                  <a href={resolveHref(l.href)}>{l.label}</a>
                 </li>
               ))}
             </ul>
