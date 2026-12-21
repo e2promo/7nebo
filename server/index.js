@@ -8,6 +8,7 @@ import {
   loadDb,
   mutate,
   initRemoteDb,
+  refreshRemote,
   remoteStatus,
   UPLOADS_DIR,
   ensureUploadsDir,
@@ -120,8 +121,10 @@ function requireAdmin(req, res, next) {
 }
 
 // ---------- public API ----------
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: '7nebo-api', time: nowIso(), storage: REMOTE_DB ? 'supabase' : (SERVERLESS ? 'memory' : 'disk'), remote: remoteStatus() });
+app.get('/api/health', async (_req, res) => {
+  let remote = remoteStatus();
+  if (REMOTE_DB && !remote.ready) remote = await refreshRemote();
+  res.json({ ok: true, service: '7nebo-api', time: nowIso(), storage: REMOTE_DB ? 'supabase' : (SERVERLESS ? 'memory' : 'disk'), remote });
 });
 
 app.get('/api/content', (_req, res) => {

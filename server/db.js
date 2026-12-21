@@ -80,17 +80,32 @@ async function remoteFetch(pathname, options = {}) {
 /** Читает актуальное состояние CMS из Supabase. */
 async function readRemote() {
   const res = await remoteFetch(`/rest/v1/${SUPABASE_TABLE}?id=eq.main&select=data`, { headers: remoteHeaders() });
-  const rows = await res.json();
-  cache = Array.isArray(rows) && rows[0]?.data ? mergeWithSeed(rows[0].data) : createSeed();
+  let rows;
+  try {
+    rows = await res.json();
+  } catch (err) {
+    lastRemoteError = `invalid JSON: ${err.message}`;
+    throw new Error(`Supabase вернул некорректный JSON: ${err.message}`);
+  }
+  if (!Array.isArray(rows)) {
+    lastRemoteError = `unexpected response: ${JSON.stringify(rows).slice(0, 300)}`;
+    throw new Error('Supabase вернул неожиданный формат ответа');
+  }
+  cache = rows[0]?.data ? mergeWithSeed(rows[0].data) : createSeed();
   remoteReady = true;
-  return { cache, exists: Array.isArray(rows) && rows.length > 0 };
+  return { cache, exists: rows.length > 0 };
 }
 
 /** Вызывается один раз при старте: загружает CMS и создаёт строку, если её ещё нет. */
 export async function initRemoteDb() {
   if (!REMOTE_DB || cache) return;
-  const { exists } = await readRemote();
-  if (!exists) await pushRemote();
+  try {
+    const { exists } = await readRemote();
+    if (!exists) await pushRemote();
+  } catch (err) {
+    if (!lastRemoteError) lastRemoteError = err.message;
+    throw err;
+  }
 }
 
 async function pushRemote() {
@@ -205,6 +220,17 @@ export async function storageDelete(name) {
     method: 'DELETE',
     headers: remoteHeaders(),
   });
+}
+
+/** Повторная попытка подключения — используется диагностикой /api/health. */
+export async function refreshRemote() {
+  if (!REMOTE_DB) return remoteStatus();
+  try {
+    await readRemote();
+  } catch (err) {
+    if (!lastRemoteError) lastRemoteError = err.message;
+  }
+  return remoteStatus();
 }
 
 /** Диагностика без секретов: можно показывать в /api/health. */
