@@ -170,19 +170,23 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: reduced ? 0.15 : 0.45, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <div className="event-poster-media">
-                        <EventMedia event={ev} />
+                      <div className="event-poster-frame">
+                        <div className="event-poster-media">
+                          <EventMedia event={ev} />
+                        </div>
+                        <div className="event-poster-shade" aria-hidden="true" />
+                        <div className="event-poster-top">
+                          <span className="event-poster-date">{when}</span>
+                          <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
+                        </div>
+                        <div className="event-poster-body">
+                          <span className="event-poster-time-bar">
+                            <Clock size={13} /> {ev.time}
+                          </span>
+                          <h4>{ev.title}</h4>
+                        </div>
                       </div>
-                      <div className="event-poster-shade" aria-hidden="true" />
-                      <div className="event-poster-top">
-                        <span className="event-poster-date">{when}</span>
-                        <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
-                      </div>
-                      <div className="event-poster-body">
-                        <span className="event-poster-time-bar">
-                          <Clock size={13} /> {ev.time}
-                        </span>
-                        <h4>{ev.title}</h4>
+                      <div className="event-poster-info">
                         <p>{ev.description}</p>
                         <button
                           type="button"

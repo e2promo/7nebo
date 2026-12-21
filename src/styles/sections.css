@@ -577,8 +577,14 @@
   align-items: stretch;
 }
 
-/* Карточка афиши — цельный контейнер 3:4: постер на всю площадь, текст поверх. */
+/* Карточка афиши: контейнер постера 3:4 + пояснение и кнопка под ним. */
 .event-poster {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.event-poster-frame {
   position: relative;
   display: block;
   aspect-ratio: 3 / 4;
@@ -589,7 +595,7 @@
   transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.5s var(--ease-out);
 }
 
-.event-poster:hover {
+.event-poster:hover .event-poster-frame {
   border-color: rgba(216, 220, 224, 0.55);
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
   transform: translateY(-4px);
@@ -696,30 +702,26 @@
   text-wrap: balance;
 }
 
-/* Описание видно только на hover — по умолчанию не перегружает постер. */
-.event-poster-body p {
+/* Пояснение и кнопка — под постером, в отдельном блоке карточки. */
+.event-poster-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.event-poster-info p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
-  max-height: 0;
-  opacity: 0;
   font-size: 0.8rem;
   line-height: 1.6;
   color: rgba(214, 216, 218, 0.86);
-  transition: max-height 0.5s var(--ease-out), opacity 0.4s ease, margin 0.4s ease;
-}
-
-.event-poster:hover .event-poster-body p,
-.event-poster:focus-within .event-poster-body p {
-  max-height: 8em;
-  opacity: 1;
-  margin-top: 2px;
 }
 
 .event-poster-btn {
   align-self: flex-start;
-  margin-top: 4px;
   padding: 9px 14px;
   border: 1px solid rgba(216, 220, 224, 0.4);
   background: rgba(240, 240, 240, 0.06);
@@ -2423,14 +2425,8 @@
   .playbill-head { grid-template-columns: 1fr; gap: 16px; }
   .playbill-grid { gap: 12px; }
 
-  /* На тач-устройствах hover нет — показываем текст сразу. */
-  .event-poster-body p {
-    max-height: 8em;
-    opacity: 1;
-    -webkit-line-clamp: 2;
-    margin-top: 2px;
-  }
-  .event-poster:hover { transform: none; }
+  .event-poster-info p { -webkit-line-clamp: 2; }
+  .event-poster:hover .event-poster-frame { transform: none; }
 
   .kitchen-grid { gap: 36px; }
   .kitchen-visual { position: static; }
@@ -2499,10 +2495,10 @@
 
 @media (max-width: 599px) {
   .playbill-grid { grid-template-columns: 1fr; }
-  .event-poster-media { aspect-ratio: 3 / 4; }
+  .event-poster-frame { aspect-ratio: 3 / 4; }
   .event-poster-body { padding: 16px 14px 16px; }
   .event-poster-body h4 { font-size: 1.3rem; }
-  .event-poster-body p { -webkit-line-clamp: 3; font-size: 0.78rem; }
+  .event-poster-info p { -webkit-line-clamp: 3; font-size: 0.78rem; }
   .show-grid { grid-template-columns: repeat(2, 1fr); }
   .show-card-media { aspect-ratio: 3 / 4; }
   .show-card-body h3 { font-size: 1.1rem; }
