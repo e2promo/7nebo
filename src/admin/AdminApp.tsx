@@ -627,7 +627,18 @@ export default function AdminApp() {
             />
           )}
 
-          {tab === 'menu' && <MenuTab menu={menu} setMenu={setMenu} run={run} refreshOverview={refreshOverview} />}
+          {tab === 'menu' && (
+            <MenuTab
+              menu={menu}
+              setMenu={setMenu}
+              run={run}
+              refreshOverview={refreshOverview}
+              uploads={uploads}
+              onUploaded={refreshUploads}
+              showToast={showToast}
+              handleError={handleError}
+            />
+          )}
 
           {tab === 'gallery' && (
             <GalleryTab
@@ -1073,13 +1084,32 @@ interface MenuFormState {
   name: string;
   description: string;
   price: string;
+  image: string;
   order: number;
   published: boolean;
 }
 
-const EMPTY_MENU: MenuFormState = { category: 'kitchen', name: '', description: '', price: '', order: 10, published: true };
+const EMPTY_MENU: MenuFormState = { category: 'kitchen', name: '', description: '', price: '', image: '', order: 10, published: true };
 
-function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[]; setMenu: Dispatch<SetStateAction<AdminMenuItem[]>>; run: (fn: () => Promise<void>, ok: string) => Promise<void>; refreshOverview: () => void }) {
+function MenuTab({
+  menu,
+  setMenu,
+  run,
+  refreshOverview,
+  uploads,
+  onUploaded,
+  showToast,
+  handleError,
+}: {
+  menu: AdminMenuItem[];
+  setMenu: Dispatch<SetStateAction<AdminMenuItem[]>>;
+  run: (fn: () => Promise<void>, ok: string) => Promise<void>;
+  refreshOverview: () => void;
+  uploads: AdminUpload[];
+  onUploaded: () => void;
+  showToast: (type: 'ok' | 'err', text: string) => void;
+  handleError: (err: unknown) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<AdminMenuItem | null>(null);
   const [form, setForm] = useState<MenuFormState>(EMPTY_MENU);
@@ -1091,7 +1121,7 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
     setOpen(true);
   };
   const openEdit = (item: AdminMenuItem) => {
-    setForm({ category: item.category, name: item.name, description: item.description || '', price: item.price || '', order: item.order ?? 10, published: Boolean(item.published) });
+    setForm({ category: item.category, name: item.name, description: item.description || '', price: item.price || '', image: item.image || '', order: item.order ?? 10, published: Boolean(item.published) });
     setEditing(item);
     setOpen(true);
   };
@@ -1100,7 +1130,7 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
     e.preventDefault();
     if (saving) return;
     setSaving(true);
-    const payload = { category: form.category, name: form.name.trim(), description: form.description.trim(), price: form.price.trim(), order: Number(form.order) || 0, published: form.published };
+    const payload = { category: form.category, name: form.name.trim(), description: form.description.trim(), price: form.price.trim(), image: form.image.trim(), order: Number(form.order) || 0, published: form.published };
     try {
       await run(async () => {
         if (editing) {
@@ -1170,6 +1200,7 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
           <table className="admin-table">
             <thead>
               <tr>
+                <th>Фото</th>
                 <th>Раздел</th>
                 <th>Название</th>
                 <th>Описание</th>
@@ -1182,6 +1213,13 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
             <tbody>
               {menu.map((item) => (
                 <tr key={item.id}>
+                  <td>
+                    {item.image ? (
+                      <img className="admin-thumb" src={item.image} alt="" loading="lazy" />
+                    ) : (
+                      <span className="admin-thumb admin-thumb--empty" aria-hidden="true" />
+                    )}
+                  </td>
                   <td>
                     <span className="admin-tag">{MENU_CAT_LABELS[item.category]}</span>
                   </td>
@@ -1239,6 +1277,19 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
               <span>Описание</span>
               <textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Состав, подача, особенности" maxLength={400} />
             </label>
+            <MediaUploadField
+              id="admin-menu-images"
+              label="Фото блюда или напитка (необязательно)"
+              value={form.image}
+              onChange={(image) => setForm({ ...form, image })}
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              placeholder="/images/lounge.webp или https://..."
+              hint="JPG, PNG, WebP, GIF или AVIF до 15 МБ. Фото появится рядом с позицией в блоке «Лаунж-бар». Без фото позиция показывается текстом."
+              uploads={uploads}
+              onUploaded={onUploaded}
+              showToast={showToast}
+              handleError={handleError}
+            />
             <div className="admin-form-row">
               <label className="admin-field admin-field--narrow">
                 <span>Порядок</span>

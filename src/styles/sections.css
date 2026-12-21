@@ -920,6 +920,24 @@
 
 .menu-item { padding: 7px 0; }
 
+.menu-item--with-photo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.menu-item-photo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 1px solid rgba(140, 142, 145, 0.22);
+  background: #0d0d0e;
+}
+
+.menu-item-body { flex: 1; min-width: 0; }
+
 .menu-item-row {
   display: flex;
   align-items: baseline;

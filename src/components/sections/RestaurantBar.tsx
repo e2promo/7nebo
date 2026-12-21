@@ -50,7 +50,7 @@ export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
             </div>
 
             <Reveal delay={0.12}>
-              <div className="menu-board">
+              <div className="menu-board" id="menu">
                 <div className="menu-board-head">
                   <span className="eyebrow">
                     <Wine size={13} /> Гастрономическая карта
@@ -73,13 +73,18 @@ export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
                           </div>
                           <ul className="menu-list">
                             {items.map((item) => (
-                              <li key={item.id} className="menu-item">
-                                <div className="menu-item-row">
-                                  <strong>{item.name}</strong>
-                                  <i aria-hidden="true" />
-                                  {item.price && <span className="menu-item-price">{item.price}</span>}
+                              <li key={item.id} className={`menu-item ${item.image ? 'menu-item--with-photo' : ''}`}>
+                                {item.image && (
+                                  <img className="menu-item-photo" src={item.image} alt={item.name} loading="lazy" decoding="async" />
+                                )}
+                                <div className="menu-item-body">
+                                  <div className="menu-item-row">
+                                    <strong>{item.name}</strong>
+                                    <i aria-hidden="true" />
+                                    {item.price && <span className="menu-item-price">{item.price}</span>}
+                                  </div>
+                                  {item.description && <p>{item.description}</p>}
                                 </div>
-                                {item.description && <p>{item.description}</p>}
                               </li>
                             ))}
                           </ul>

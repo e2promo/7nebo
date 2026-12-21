@@ -421,12 +421,15 @@ function cleanMenu(body, existing = {}) {
   const name = str(body.name ?? existing.name, 120);
   const description = str(body.description ?? existing.description, 400);
   const price = str(body.price ?? existing.price, 40);
+  const image = str(body.image ?? existing.image, 500);
   const published = body.published === undefined ? Boolean(existing.published ?? true) : Boolean(body.published);
   const order = Number.isFinite(Number(body.order ?? existing.order)) ? Number(body.order ?? existing.order) : 10;
   const errors = {};
   if (!MENU_CATEGORIES.includes(category)) errors.category = 'Выберите раздел меню.';
   if (name.length < 2) errors.name = 'Укажите название позиции.';
-  return { errors, data: { category, name, description, price, published, order } };
+  if (image && !/^(\/|https?:\/\/)/.test(image)) errors.image = 'Ссылка на фото должна начинаться с «/» или «http(s)://».';
+  if (image && !/\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i.test(image)) errors.image = 'Для фото нужна ссылка на JPG, PNG, WebP, GIF или AVIF.';
+  return { errors, data: { category, name, description, price, image, published, order } };
 }
 
 app.get('/api/admin/menu', requireAdmin, (_req, res) => {
