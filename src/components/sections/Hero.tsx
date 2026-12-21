@@ -26,7 +26,7 @@ export function Hero() {
       <div className="container hero-content">
         <div className="hero-copy">
           <motion.span className="eyebrow hero-eyebrow" {...anim(0.15)}>
-            Шоу-клуб · Донецк · 18+
+            Караоке · Шоу-клуб · Театр · Лаунж-бар
           </motion.span>
 
           <h1 id="hero-title" className="hero-title" aria-label="Твой вечер на седьмом небе">
@@ -48,7 +48,7 @@ export function Hero() {
           </h1>
 
           <motion.p className="hero-sub" {...anim(0.66)}>
-            Ресторан. Лаундж. Караоке. <em>Шоу, которое невозможно забыть.</em>
+            Караоке. Шоу-клуб. Театр. <em>Лаунж-бар, где вечер становится историей.</em>
           </motion.p>
 
           <motion.div className="hero-ctas" {...anim(0.78)}>
@@ -70,12 +70,12 @@ export function Hero() {
           <motion.div className="hero-meta" {...anim(0.9)}>
             <div>
               <strong>18:00–22:00</strong>
-              <span>лаунж-караоке</span>
+              <span>ужин и караоке</span>
             </div>
             <i aria-hidden="true" />
             <div>
               <strong>22:00+</strong>
-              <span>шоу-программа</span>
+              <span>кабаре-шоу</span>
             </div>
             <i aria-hidden="true" />
             <div>

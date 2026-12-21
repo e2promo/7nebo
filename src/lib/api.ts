@@ -109,7 +109,16 @@ export interface AdminOverview {
   gallery: number;
   telegramConfigured: boolean;
   usingDefaultPassword: boolean;
+  uploadsEnabled: boolean;
   recentBookings: AdminBooking[];
+}
+
+export interface AdminUpload {
+  name: string;
+  url: string;
+  type: 'photo' | 'video';
+  size: number;
+  createdAt: string;
 }
 
 export interface AdminSettings {
@@ -170,4 +179,15 @@ export const api = {
   adminUpdateSettings: (token: string, payload: { telegram?: { botToken?: string; chatId?: string; clearToken?: boolean }; analytics?: { yandexMetrikaId?: string; googleAnalyticsId?: string } }) =>
     request<{ ok: true }>('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }, token),
   adminTestTelegram: (token: string) => request<{ ok: true; message: string }>('/api/admin/settings/telegram-test', { method: 'POST' }, token),
+
+  adminUploads: (token: string) =>
+    request<{ uploads: AdminUpload[]; storage: 'disk' | 'memory'; uploadEnabled: boolean }>('/api/admin/uploads', {}, token),
+  adminUploadFile: (token: string, file: File) =>
+    request<{ ok: true; url: string; type: 'photo' | 'video'; name: string; size: number }>(
+      '/api/admin/upload',
+      { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } },
+      token,
+    ),
+  adminDeleteUpload: (token: string, name: string) =>
+    request<{ ok: true }>(`/api/admin/upload/${encodeURIComponent(name)}`, { method: 'DELETE' }, token),
 };

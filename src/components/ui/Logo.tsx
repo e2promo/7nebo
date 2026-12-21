@@ -4,23 +4,23 @@ interface LogoProps {
   monochrome?: boolean;
 }
 
+const LOGO_WORDMARK = '/images/logo-wordmark.webp';
 const LOGO_MARK = '/images/logo-wing.webp';
 
-/** Логотип 7 НЕБО: предоставленный знак «7 с крылом» и фирменная надпись. */
+/** Логотип 7 НЕБО: горизонтальный серебряный словесный знак «7 НЕБО» с крылом. */
 export function Logo({ className = '', title = '7 НЕБО', monochrome = false }: LogoProps) {
   return (
     <span
-      className={`logo-svg logo-lockup ${monochrome ? 'logo-lockup--mono' : ''} ${className}`.trim()}
+      className={`logo-svg logo-lockup logo-lockup--wordmark ${monochrome ? 'logo-lockup--mono' : ''} ${className}`.trim()}
       role="img"
       aria-label={title}
     >
-      <img className="logo-mark" src={LOGO_MARK} alt="" aria-hidden="true" width={729} height={800} />
-      <span className="logo-word" aria-hidden="true">НЕБО</span>
+      <img className="logo-wordmark" src={LOGO_WORDMARK} alt="" aria-hidden="true" width={1637} height={446} />
     </span>
   );
 }
 
 /** Знак без надписи — для компактных мест. */
 export function LogoMark({ className = '' }: { className?: string }) {
-  return <img className={`logo-mark ${className}`.trim()} src={LOGO_MARK} alt="7 НЕБО" width={729} height={800} />;
+  return <img className={`logo-mark ${className}`.trim()} src={LOGO_MARK} alt="7 НЕБО" width={427} height={442} />;
 }

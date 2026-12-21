@@ -70,13 +70,13 @@ function HeroSceneContent({ isMobile, reducedMotion, pointer, onReady }: ScenePr
 
   return (
     <>
-      <color attach="background" args={['#080607']} />
+      <color attach="background" args={['#0A0A0A']} />
 
       <VelvetBackdrop glow={glowUv} reducedMotion={reducedMotion} />
 
       {/* Мягкие световые пятна позади логотипа */}
       <sprite position={[baseX * 0.92, baseY + 0.05, -2.7]} scale={[mobile ? 6.5 : 9.5, mobile ? 5.5 : 6.8, 1]}>
-        <spriteMaterial map={glowTexture} color="#C90020" transparent opacity={mobile ? 0.4 : 0.5} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        <spriteMaterial map={glowTexture} color="#E61E1E" transparent opacity={mobile ? 0.4 : 0.5} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </sprite>
       <sprite position={[baseX + 0.65, baseY + 0.55, -2.2]} scale={[mobile ? 3 : 4.6, mobile ? 2.4 : 3.4, 1]}>
         <spriteMaterial map={glowTexture} color="#E8B86A" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
@@ -87,15 +87,15 @@ function HeroSceneContent({ isMobile, reducedMotion, pointer, onReady }: ScenePr
         <group>
           <Lightformer form="rect" intensity={5.5} color="#fff0d8" position={[0, 5, 4]} scale={[11, 1.6, 1]} target={[0, 0, 0]} />
           <Lightformer form="rect" intensity={7} color="#ffd9a4" position={[6.5, 1.2, 3.5]} scale={[3.2, 8, 1]} target={[0, 0, 0]} />
-          <Lightformer form="rect" intensity={9} color="#C90020" position={[-6.5, 0.2, 2.5]} scale={[3.4, 8, 1]} target={[0, 0, 0]} />
-          <Lightformer form="rect" intensity={3.2} color="#51000D" position={[0, -4.5, 2.5]} scale={[9, 2.6, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={9} color="#E61E1E" position={[-6.5, 0.2, 2.5]} scale={[3.4, 8, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={3.2} color="#3A3C3E" position={[0, -4.5, 2.5]} scale={[9, 2.6, 1]} target={[0, 0, 0]} />
           <Lightformer form="ring" intensity={4} color="#ffffff" position={[2.4, 2.8, 5.5]} scale={1.6} target={[0, 0, 0]} />
           <Lightformer form="rect" intensity={2.2} color="#ffe6c0" position={[0, 0.5, 7]} scale={[7, 4, 1]} target={[0, 0, 0]} />
         </group>
       </Environment>
 
       <ambientLight intensity={0.28} color="#ffd8c2" />
-      <spotLight position={[-4.5, 3.4, 4.5]} angle={0.65} penumbra={1} intensity={160} color="#C90020" distance={22} />
+      <spotLight position={[-4.5, 3.4, 4.5]} angle={0.65} penumbra={1} intensity={160} color="#E61E1E" distance={22} />
       <spotLight position={[4.5, 4.6, 5]} angle={0.55} penumbra={1} intensity={130} color="#ffe2b8" distance={24} />
       <pointLight position={[baseX + 0.2, 1.4, 2.6]} intensity={22} color="#ffd9a8" distance={9} />
 
@@ -128,11 +128,11 @@ function HeroSceneContent({ isMobile, reducedMotion, pointer, onReady }: ScenePr
       {/* Тонкие золотые кольца на полу */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[baseX, -1.535, 0.3]}>
         <ringGeometry args={[1.85, 1.885, 96]} />
-        <meshBasicMaterial color="#C6A15B" transparent opacity={0.34} toneMapped={false} />
+        <meshBasicMaterial color="#D9D9D9" transparent opacity={0.34} toneMapped={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[baseX, -1.535, 0.3]}>
         <ringGeometry args={[2.45, 2.47, 96]} />
-        <meshBasicMaterial color="#C6A15B" transparent opacity={0.12} toneMapped={false} />
+        <meshBasicMaterial color="#D9D9D9" transparent opacity={0.12} toneMapped={false} />
       </mesh>
 
       {/* Частицы: золотая пыль и красные искры */}

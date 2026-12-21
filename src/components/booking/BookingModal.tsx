@@ -30,15 +30,15 @@ interface BookingModalProps {
 type View = 'form' | 'success' | 'status';
 
 const FORMAT_OPTIONS: { id: BookingFormat; short: string; note: string }[] = [
-  { id: 'lounge', short: 'Лаунж-караоке', note: '18:00–22:00 · кухня, кальяны, караоке' },
-  { id: 'show', short: 'Шоу-программа', note: '22:00+ · театрализованное шоу' },
-  { id: 'private', short: 'Приватный вечер', note: 'Chill-out студия или караоке-комната' },
+  { id: 'lounge', short: 'Ужин и караоке', note: '18:00–22:00 · кухня, кальяны, караоке' },
+  { id: 'show', short: 'Кабаре-шоу', note: '22:00+ · театрализованное шоу' },
+  { id: 'private', short: 'Приватный вечер', note: 'Приватная зона или караоке-комната' },
   { id: 'event', short: 'Мероприятие', note: 'День рождения, корпоратив, VIP-вечер' },
 ];
 
 const ZONE_OPTIONS: { id: BookingZone; label: string }[] = [
   { id: 'hall', label: 'Основной зал' },
-  { id: 'chillout', label: 'Chill-out студия' },
+  { id: 'chillout', label: 'Приватная зона' },
   { id: 'karaoke', label: 'Караоке-комната' },
   { id: 'private', label: 'Приватная зона' },
   { id: 'event', label: 'Мероприятие' },
@@ -105,7 +105,7 @@ export function BookingModal({ open, prefill, instanceKey, onClose, onOpenRules 
   const dialogRef = useRef<HTMLDivElement>(null);
   const minDate = useMemo(() => todayIso(), [open]);
   const times = TIMES_BY_FORMAT[format];
-  const maxGuests = zone === 'karaoke' ? 8 : 100;
+  const maxGuests = zone === 'karaoke' ? 8 : 60;
 
   useLockBodyScroll(open);
 
@@ -207,10 +207,10 @@ export function BookingModal({ open, prefill, instanceKey, onClose, onOpenRules 
     if (!date) e.date = 'Выберите дату визита.';
     else if (date < minDate) e.date = 'Дата уже прошла. Выберите будущую дату.';
     if (!times.includes(time)) e.time = 'Выберите время из доступных для формата.';
-    if (format === 'lounge' && ['22:00', '23:00'].includes(time)) e.time = 'Лаунж-караоке работает до 22:00. Для 22:00+ выберите шоу-программу.';
-    if (format === 'show' && !['22:00', '23:00'].includes(time)) e.time = 'Шоу-программа начинается в 22:00.';
+    if (format === 'lounge' && ['22:00', '23:00'].includes(time)) e.time = '«Ужин и караоке» работает до 22:00. Для 22:00+ выберите «Кабаре-шоу».';
+    if (format === 'show' && !['22:00', '23:00'].includes(time)) e.time = '«Кабаре-шоу» начинается в 22:00.';
     if (zone === 'karaoke' && guests > 8) e.guests = 'Караоке-комната рассчитана на 8 гостей.';
-    if (guests > 100) e.guests = 'Основной зал вмещает до 100 гостей.';
+    if (guests > 60) e.guests = 'Клуб рассчитан на 60 гостей.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -425,7 +425,7 @@ export function BookingModal({ open, prefill, instanceKey, onClose, onOpenRules 
                             <Plus size={16} />
                           </button>
                         </div>
-                        {!errors.guests && <small className="field-hint">{zone === 'karaoke' ? 'Караоке-комната — до 8 гостей' : 'Основной зал — до 100 гостей'}</small>}
+                        {!errors.guests && <small className="field-hint">{zone === 'karaoke' ? 'Караоке-комната — до 8 гостей' : 'Клуб — до 60 гостей'}</small>}
                         {errors.guests && <small className="field-error">{errors.guests}</small>}
                       </div>
                       <div className="field field--note">

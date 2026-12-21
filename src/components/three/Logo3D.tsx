@@ -75,7 +75,7 @@ function makeFeatherGeometry() {
 
 /**
  * Объёмный логотип 7 НЕБО: антиквенная цифра 7, веерное металлическое крыло
- * и буквы НЕБО. Материал — полированное золото с отражениями студийного света.
+ * и буквы НЕБО. Материал — полированное серебро с отражениями студийного света.
  */
 export function Logo3D({ pointer, position = [0, 0, 0], scale = 1, reducedMotion = false, onReady }: Logo3DProps) {
   const font = useLoader(FontLoader, '/fonts/oranienbaum.typeface.json') as any;

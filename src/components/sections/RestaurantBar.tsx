@@ -20,7 +20,7 @@ export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
       <div className="container">
         <div className="section-head">
           <Reveal>
-            <span className="eyebrow">Ресторан и бар</span>
+            <span className="eyebrow">Лаунж-бар</span>
             <h2 className="section-title">
               Вкус — <em>продолжение шоу</em>
             </h2>

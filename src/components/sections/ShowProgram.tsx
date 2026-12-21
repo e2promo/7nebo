@@ -80,13 +80,13 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
       <div className="container">
         <div className="section-head">
           <Reveal>
-            <span className="eyebrow">Шоу-программа</span>
+            <span className="eyebrow">Шоу-клуб</span>
             <h2 className="section-title">
               Каждый вечер — <em>новая премьера</em>
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="section-lead">
-            <p>Профессиональные артисты, костюмированные номера, хореография и живой вокал. С 22:00 основной зал превращается в сцену, а каждый гость становится главным героем.</p>
+            <p>Кабаре-шоу: профессиональные артисты, костюмированные номера, хореография и живой вокал. С 22:00 основной зал превращается в сцену, а каждый гость становится главным героем.</p>
           </Reveal>
         </div>
 

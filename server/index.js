@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadDb, mutate } from './db.js';
+import { loadDb, mutate, UPLOADS_DIR, ensureUploadsDir, SERVERLESS } from './db.js';
 import { notifyBooking, sendTestMessage, resolveTelegramConfig, FORMAT_LABELS, ZONE_LABELS } from './telegram.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -275,6 +275,7 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     gallery: db.gallery.length,
     telegramConfigured: tg.configured,
     usingDefaultPassword: ADMIN_PASSWORD === '7nebo-admin',
+    uploadsEnabled: !SERVERLESS,
     recentBookings: db.bookings.slice(0, 6),
   });
 });
@@ -564,6 +565,127 @@ app.post('/api/admin/settings/telegram-test', requireAdmin, asyncH(async (_req, 
   const result = await sendTestMessage(db.settings);
   if (!result.ok) return res.status(400).json({ error: result.error });
   res.json({ ok: true, message: 'Тестовое сообщение отправлено. Проверьте Telegram.' });
+}));
+
+// ----- media upload (фото и видео для галереи и афиши) -----
+// Файлы пишутся в DATA_DIR/uploads и отдаются по относительному URL /uploads/...,
+// поэтому ссылки работают на любом домене и хостинге с постоянным диском.
+const UPLOAD_EXT = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/quicktime': 'mov',
+};
+const UPLOAD_IMAGE_MAX = 15 * 1024 * 1024;
+const UPLOAD_VIDEO_MAX = 200 * 1024 * 1024;
+
+// Проверка сигнатуры: MIME-заголовок клиента не является доказательством типа файла.
+function hasSignature(buf, offset, bytes) {
+  return bytes.every((byte, i) => buf[offset + i] === byte);
+}
+
+function matchesUploadSignature(type, buf) {
+  if (buf.length < 12) return false;
+  const ftyp = hasSignature(buf, 4, [0x66, 0x74, 0x79, 0x70]); // 'ftyp'
+  switch (type) {
+    case 'image/jpeg': return hasSignature(buf, 0, [0xff, 0xd8, 0xff]);
+    case 'image/png': return hasSignature(buf, 0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    case 'image/webp': return hasSignature(buf, 0, [0x52, 0x49, 0x46, 0x46]) && hasSignature(buf, 8, [0x57, 0x45, 0x42, 0x50]); // RIFF....WEBP
+    case 'image/gif': return hasSignature(buf, 0, [0x47, 0x49, 0x46, 0x38]); // GIF8
+    case 'image/avif': return ftyp && (hasSignature(buf, 8, [0x61, 0x76, 0x69, 0x66]) || hasSignature(buf, 8, [0x61, 0x76, 0x69, 0x73]));
+    case 'video/mp4': return ftyp;
+    case 'video/webm': return hasSignature(buf, 0, [0x1a, 0x45, 0xdf, 0xa3]);
+    case 'video/quicktime': return ftyp;
+    default: return false;
+  }
+}
+
+// Список уже загруженных файлов — используется в выпадающих списках CMS.
+app.get('/api/admin/uploads', requireAdmin, (_req, res) => {
+  if (SERVERLESS) return res.json({ uploads: [], storage: 'memory', uploadEnabled: false });
+  ensureUploadsDir();
+  const uploads = fs.readdirSync(UPLOADS_DIR)
+    .filter((name) => /^media-[a-z0-9.-]+$/i.test(name))
+    .map((name) => {
+      try {
+        const stat = fs.statSync(path.join(UPLOADS_DIR, name));
+        const ext = path.extname(name).toLowerCase().slice(1);
+        return {
+          name,
+          url: `/uploads/${name}`,
+          type: ['mp4', 'webm', 'mov'].includes(ext) ? 'video' : 'photo',
+          size: stat.size,
+          createdAt: stat.mtime.toISOString(),
+        };
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  res.json({ uploads, storage: 'disk', uploadEnabled: true });
+});
+
+app.post('/api/admin/upload', requireAdmin, asyncH(async (req, res) => {
+  if (SERVERLESS) {
+    return res.status(503).json({ error: 'Загрузка файлов недоступна на serverless-хостинге: файловая система доступна только для чтения. Разместите API на Node/VPS с постоянным диском или укажите внешнюю ссылку на файл.' });
+  }
+  const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  const ext = UPLOAD_EXT[type];
+  if (!ext) {
+    return res.status(415).json({ error: 'Неподдерживаемый тип файла. Разрешены JPG, PNG, WebP, GIF, AVIF, MP4, WebM, MOV.' });
+  }
+  const isVideo = type.startsWith('video/');
+  const max = isVideo ? UPLOAD_VIDEO_MAX : UPLOAD_IMAGE_MAX;
+
+  const chunks = [];
+  let size = 0;
+  let tooBig = false;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > max) {
+      tooBig = true;
+      break;
+    }
+    chunks.push(chunk);
+  }
+  if (tooBig) {
+    return res.status(413).json({ error: `Файл слишком большой. Максимум: ${Math.round(max / 1024 / 1024)} МБ.` });
+  }
+  if (!size) return res.status(422).json({ error: 'Пустой файл.' });
+
+  const buffer = Buffer.concat(chunks);
+  if (!matchesUploadSignature(type, buffer)) {
+    return res.status(415).json({ error: 'Содержимое файла не соответствует объявленному типу. Поддерживаются JPG, PNG, WebP, GIF, AVIF, MP4, WebM и MOV.' });
+  }
+
+  ensureUploadsDir();
+  const name = `media-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+  fs.writeFileSync(path.join(UPLOADS_DIR, name), buffer);
+  res.status(201).json({ ok: true, url: `/uploads/${name}`, type: isVideo ? 'video' : 'photo', name, size });
+}));
+
+app.delete('/api/admin/upload/:name', requireAdmin, (req, res) => {
+  if (SERVERLESS) return res.status(503).json({ error: 'Удаление файлов недоступно на serverless-хостинге.' });
+  const name = String(req.params.name || '');
+  if (!/^media-[a-z0-9.-]+$/i.test(name)) return res.status(422).json({ error: 'Некорректное имя файла.' });
+  const file = path.join(UPLOADS_DIR, name);
+  if (!file.startsWith(UPLOADS_DIR + path.sep)) return res.status(422).json({ error: 'Некорректное имя файла.' });
+  if (fs.existsSync(file)) fs.unlinkSync(file);
+  res.json({ ok: true });
+});
+
+// раздача загруженных файлов (работает и в dev, и в prod)
+app.use('/uploads', express.static(UPLOADS_DIR, {
+  fallthrough: false,
+  setHeaders(res) {
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    res.setHeader('Accept-Ranges', 'bytes');
+  },
 }));
 
 // unknown API routes

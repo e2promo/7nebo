@@ -52,13 +52,13 @@ export function Directions() {
       <div className="container">
         <div className="section-head">
           <Reveal>
-            <span className="eyebrow">Семь направлений</span>
+            <span className="eyebrow">Семь граней вечера</span>
             <h2 className="section-title">
               Один вечер — <em>семь граней</em>
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="section-lead">
-            <p>От гастрономии и караоке до театрализованного шоу и приватных студий. Выберите, с какой сцены войти в свой вечер.</p>
+            <p>Караоке, шоу-клуб, театр и лаунж-бар — четыре грани одного вечера. Выберите, с какой сцены войти в свой вечер.</p>
           </Reveal>
         </div>
 

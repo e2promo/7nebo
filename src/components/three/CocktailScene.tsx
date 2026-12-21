@@ -95,7 +95,7 @@ function CocktailModel({ reducedMotion = false }: CocktailProps) {
   return (
     <>
       <sprite position={[0, 1.0, -2.6]} scale={[5.5, 5.5, 1]}>
-        <spriteMaterial map={glowTexture} color="#C90020" transparent opacity={0.42} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        <spriteMaterial map={glowTexture} color="#E61E1E" transparent opacity={0.42} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </sprite>
       <sprite position={[0.8, 1.6, -2.2]} scale={[2.8, 2.8, 1]}>
         <spriteMaterial map={glowTexture} color="#E8B86A" transparent opacity={0.24} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
@@ -104,13 +104,13 @@ function CocktailModel({ reducedMotion = false }: CocktailProps) {
       <group ref={group} position={[0, -0.12, 0]}>
         {/* Подиум */}
         <mesh geometry={geo.base} position={[0, 0.13, 0]}>
-          <meshStandardMaterial color="#0b0709" metalness={0.85} roughness={0.28} envMapIntensity={1.1} />
+          <meshStandardMaterial color="#0C0C0C" metalness={0.85} roughness={0.28} envMapIntensity={1.1} />
         </mesh>
         <mesh geometry={geo.stageRing} position={[0, 0.175, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <meshStandardMaterial color="#C6A15B" metalness={1} roughness={0.2} envMapIntensity={1.4} />
+          <meshStandardMaterial color="#D9D9D9" metalness={1} roughness={0.2} envMapIntensity={1.4} />
         </mesh>
         <mesh geometry={geo.stageRing2} position={[0, 0.175, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <meshBasicMaterial color="#C6A15B" transparent opacity={0.28} toneMapped={false} />
+          <meshBasicMaterial color="#D9D9D9" transparent opacity={0.28} toneMapped={false} />
         </mesh>
 
         {/* Ножка и основание бокала */}
@@ -118,7 +118,7 @@ function CocktailModel({ reducedMotion = false }: CocktailProps) {
           <meshPhysicalMaterial color="#fff8ee" transparent opacity={0.2} roughness={0.03} metalness={0} clearcoat={1} clearcoatRoughness={0.02} envMapIntensity={1.9} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
         <mesh geometry={geo.footRing} position={[0, 0.225, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <meshStandardMaterial color="#C6A15B" metalness={1} roughness={0.16} envMapIntensity={1.5} />
+          <meshStandardMaterial color="#D9D9D9" metalness={1} roughness={0.16} envMapIntensity={1.5} />
         </mesh>
         <mesh geometry={geo.stem} position={[0, 0.6, 0]}>
           <meshPhysicalMaterial color="#fff8ee" transparent opacity={0.22} roughness={0.03} metalness={0} clearcoat={1} clearcoatRoughness={0.02} envMapIntensity={1.9} depthWrite={false} />
@@ -158,7 +158,7 @@ function CocktailModel({ reducedMotion = false }: CocktailProps) {
             <meshStandardMaterial color="#F0D49A" metalness={1} roughness={0.1} envMapIntensity={1.8} />
           </mesh>
           <mesh geometry={geo.pearl2} position={[0.02, 0.6, 0]}>
-            <meshStandardMaterial color="#C6A15B" metalness={1} roughness={0.16} envMapIntensity={1.6} />
+            <meshStandardMaterial color="#D9D9D9" metalness={1} roughness={0.16} envMapIntensity={1.6} />
           </mesh>
         </group>
       </group>
@@ -185,14 +185,14 @@ export default function CocktailScene({ reducedMotion = false }: CocktailProps) 
         <group>
           <Lightformer form="rect" intensity={6} color="#fff2dd" position={[0, 5, 3]} scale={[7, 1.4, 1]} target={[0, 1, 0]} />
           <Lightformer form="rect" intensity={7} color="#ffd9a0" position={[4, 1.8, 2.5]} scale={[2, 6, 1]} target={[0, 1, 0]} />
-          <Lightformer form="rect" intensity={8} color="#C90020" position={[-4.5, 1.4, 1.5]} scale={[2.2, 6, 1]} target={[0, 1, 0]} />
+          <Lightformer form="rect" intensity={8} color="#E61E1E" position={[-4.5, 1.4, 1.5]} scale={[2.2, 6, 1]} target={[0, 1, 0]} />
           <Lightformer form="ring" intensity={5} color="#ffffff" position={[1.5, 2.4, 4]} scale={1.1} target={[0, 1.2, 0]} />
           <Lightformer form="rect" intensity={2.5} color="#ffe8c8" position={[0, 1.2, 5]} scale={[4, 4, 1]} target={[0, 1.2, 0]} />
         </group>
       </Environment>
       <ambientLight intensity={0.32} color="#ffe0cc" />
       <spotLight position={[-3, 4, 4]} intensity={110} angle={0.6} penumbra={1} color="#ffd9b0" distance={16} />
-      <spotLight position={[3.5, 2, 3]} intensity={90} angle={0.6} penumbra={1} color="#C90020" distance={14} />
+      <spotLight position={[3.5, 2, 3]} intensity={90} angle={0.6} penumbra={1} color="#E61E1E" distance={14} />
       <pointLight position={[0, 2.4, 2]} intensity={18} color="#ffcf9a" distance={8} />
       <Suspense fallback={null}>
         <CocktailModel reducedMotion={reducedMotion} />

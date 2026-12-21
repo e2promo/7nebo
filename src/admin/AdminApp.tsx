@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react';
 import {
   BarChart3,
   Bot,
@@ -20,6 +20,7 @@ import {
   Settings,
   ShieldAlert,
   Trash2,
+  Upload,
   UtensilsCrossed,
   X,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ import {
   type AdminMenuItem,
   type AdminOverview,
   type AdminSettings,
+  type AdminUpload,
 } from '../lib/api';
 import '../styles/admin.css';
 
@@ -78,6 +80,13 @@ const CATEGORY_LABELS: Record<string, string> = { lounge: 'Лаунж', show: '�
 const MENU_CAT_LABELS: Record<string, string> = { kitchen: 'Кухня', bar: 'Бар', hookah: 'Кальянное меню' };
 const GALLERY_CAT_LABELS: Record<string, string> = { interior: 'Интерьер', show: 'Шоу', artists: 'Артисты', bar: 'Бар' };
 const STATUS_FLOW: BookingStatus[] = ['pending', 'confirmed', 'declined', 'cancelled'];
+
+interface MediaTabProps {
+  uploads: AdminUpload[];
+  onUploaded: () => void;
+  showToast: (type: 'ok' | 'err', text: string) => void;
+  handleError: (err: unknown) => void;
+}
 
 function formatDateTime(iso?: string) {
   if (!iso) return '—';
@@ -119,6 +128,72 @@ function AdminDialog({ title, onClose, children, wide = false }: { title: string
   );
 }
 
+/* ------------------------------- media upload ------------------------------- */
+
+interface MediaUploadFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  accept: string;
+  placeholder: string;
+  hint: string;
+  uploads: AdminUpload[];
+  onUploaded: () => void;
+  showToast: (type: 'ok' | 'err', text: string) => void;
+  handleError: (err: unknown) => void;
+  required?: boolean;
+}
+
+const IMAGE_URL_RE = /\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i;
+
+function MediaUploadField({ id, label, value, onChange, accept, placeholder, hint, uploads, onUploaded, showToast, handleError, required = false }: MediaUploadFieldProps) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const isVideo = accept.startsWith('video/');
+  const options = uploads.filter((upload) => (isVideo ? upload.type === 'video' : upload.type === 'photo'));
+
+  const uploadFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      const result = await api.adminUploadFile(getToken(), file);
+      onChange(result.url);
+      onUploaded();
+      showToast('ok', `Файл «${file.name}» загружен. Сохраните форму, чтобы применить ссылку.`);
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-field">
+      <span>{label}</span>
+      <div className="admin-upload-row">
+        <input list={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required} />
+        <button type="button" className="admin-btn admin-btn--sm admin-btn--silver" onClick={() => fileInput.current?.click()} disabled={busy}>
+          {busy ? <Loader2 size={14} className="spin" /> : <Upload size={14} />} {busy ? 'Загрузка…' : 'Загрузить'}
+        </button>
+      </div>
+      <input ref={fileInput} type="file" accept={accept} onChange={uploadFile} hidden />
+      <datalist id={id}>
+        {options.map((upload) => (
+          <option key={upload.name} value={upload.url} label={`${upload.type === 'video' ? 'Видео' : 'Фото'} · ${Math.round(upload.size / 1024)} КБ`} />
+        ))}
+        {IMAGE_OPTIONS.map((src) => (
+          <option key={src} value={src} />
+        ))}
+      </datalist>
+      <small>{hint}</small>
+      {value && IMAGE_URL_RE.test(value) && <img className="admin-upload-preview" src={value} alt="Предпросмотр выбранного файла" />}
+    </div>
+  );
+}
+
 /* ------------------------------- login ------------------------------- */
 
 function LoginScreen({ onLogin, message }: { onLogin: (token: string) => void; message: string }) {
@@ -147,7 +222,7 @@ function LoginScreen({ onLogin, message }: { onLogin: (token: string) => void; m
       <div className="admin-login-glow" aria-hidden="true" />
       <form className="admin-login-card" onSubmit={submit}>
         <div className="admin-login-brand">
-          <img className="admin-logo-mark" src="/images/logo-wing.webp" alt="" aria-hidden="true" /> НЕБО
+          <img className="admin-logo-wordmark" src="/images/logo-wordmark.webp" alt="7 НЕБО" />
         </div>
         <span className="admin-login-sub">CMS · Панель управления</span>
         <h1>Вход для администратора</h1>
@@ -163,7 +238,7 @@ function LoginScreen({ onLogin, message }: { onLogin: (token: string) => void; m
             </button>
           </div>
         </label>
-        <button type="submit" className="admin-btn admin-btn--gold admin-btn--block" disabled={loading || !password}>
+        <button type="submit" className="admin-btn admin-btn--silver admin-btn--block" disabled={loading || !password}>
           {loading ? <Loader2 size={16} className="spin" /> : <ChevronRight size={16} />} Войти в панель
         </button>
         <a href="/" className="admin-login-back">
@@ -302,6 +377,7 @@ export default function AdminApp() {
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [menu, setMenu] = useState<AdminMenuItem[]>([]);
   const [gallery, setGallery] = useState<AdminGalleryItem[]>([]);
+  const [uploads, setUploads] = useState<AdminUpload[]>([]);
   const [settings, setSettings] = useState<AdminSettings | null>(null);
 
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -347,13 +423,14 @@ export default function AdminApp() {
     async (t: string) => {
       setLoading(true);
       try {
-        const [ov, bk, ev, mn, gl, st] = await Promise.all([api.adminOverview(t), api.adminBookings(t), api.adminEvents(t), api.adminMenu(t), api.adminGallery(t), api.adminSettings(t)]);
+        const [ov, bk, ev, mn, gl, st, up] = await Promise.all([api.adminOverview(t), api.adminBookings(t), api.adminEvents(t), api.adminMenu(t), api.adminGallery(t), api.adminSettings(t), api.adminUploads(t)]);
         setOverview(ov);
         setBookings(bk.bookings);
         setEvents(ev.events);
         setMenu(mn.menu);
         setGallery(gl.gallery);
         setSettings(st);
+        setUploads(up.uploads);
       } catch (err) {
         handleError(err);
       } finally {
@@ -405,6 +482,16 @@ export default function AdminApp() {
     }
   }, [token]);
 
+  const refreshUploads = useCallback(async () => {
+    if (!token) return;
+    try {
+      const result = await api.adminUploads(token);
+      setUploads(result.uploads);
+    } catch {
+      /* тихо игнорируем — список обновится при следующем действии */
+    }
+  }, [token]);
+
   const filteredBookings = useMemo(() => (bookingFilter === 'all' ? bookings : bookings.filter((b) => b.status === bookingFilter)), [bookings, bookingFilter]);
 
   const pendingCount = overview?.counts?.pending ?? bookings.filter((b) => b.status === 'pending').length;
@@ -412,7 +499,7 @@ export default function AdminApp() {
   if (checking) {
     return (
       <div className="admin-boot">
-        <span className="admin-boot-brand"><img className="admin-logo-mark" src="/images/logo-wing.webp" alt="" aria-hidden="true" /> НЕБО</span>
+        <span className="admin-boot-brand"><img className="admin-logo-wordmark" src="/images/logo-wordmark.webp" alt="7 НЕБО" /></span>
         <p>
           <Loader2 size={16} className="spin" /> Проверяем доступ…
         </p>
@@ -428,7 +515,7 @@ export default function AdminApp() {
     <div className="admin">
       <aside className="admin-side">
         <a href="/" className="admin-brand" target="_blank" rel="noreferrer">
-          <img className="admin-logo-mark" src="/images/logo-wing.webp" alt="" aria-hidden="true" /> НЕБО <small>CMS</small>
+          <img className="admin-logo-wordmark" src="/images/logo-wordmark.webp" alt="7 НЕБО" /> <small>CMS</small>
         </a>
         <nav className="admin-nav" aria-label="Разделы панели управления">
           {TABS.map((t) => {
@@ -533,13 +620,28 @@ export default function AdminApp() {
               setEvents={setEvents}
               run={run}
               refreshOverview={refreshOverview}
-              onAdd={() => undefined}
+              uploads={uploads}
+              onUploaded={refreshUploads}
+              showToast={showToast}
+              handleError={handleError}
             />
           )}
 
           {tab === 'menu' && <MenuTab menu={menu} setMenu={setMenu} run={run} refreshOverview={refreshOverview} />}
 
-          {tab === 'gallery' && <GalleryTab gallery={gallery} setGallery={setGallery} run={run} refreshOverview={refreshOverview} />}
+          {tab === 'gallery' && (
+            <GalleryTab
+              gallery={gallery}
+              setGallery={setGallery}
+              run={run}
+              refreshOverview={refreshOverview}
+              uploads={uploads}
+              onUploaded={refreshUploads}
+              showToast={showToast}
+              handleError={handleError}
+              uploadsEnabled={overview?.uploadsEnabled ?? true}
+            />
+          )}
 
           {tab === 'settings' && settings && (
             <SettingsTab
@@ -729,7 +831,7 @@ const EMPTY_EVENT: EventFormState = {
   published: true,
 };
 
-function EventsTab({ events, setEvents, run, refreshOverview }: { events: AdminEvent[]; setEvents: Dispatch<SetStateAction<AdminEvent[]>>; run: (fn: () => Promise<void>, ok: string) => Promise<void>; refreshOverview: () => void; onAdd?: () => void }) {
+function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploaded, showToast, handleError }: { events: AdminEvent[]; setEvents: Dispatch<SetStateAction<AdminEvent[]>>; run: (fn: () => Promise<void>, ok: string) => Promise<void>; refreshOverview: () => void } & MediaTabProps) {
   const [editing, setEditing] = useState<AdminEvent | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<EventFormState>(EMPTY_EVENT);
@@ -814,7 +916,7 @@ function EventsTab({ events, setEvents, run, refreshOverview }: { events: AdminE
     <div className="admin-section">
       <div className="admin-toolbar">
         <p className="admin-toolbar-text">Афиша на сайте: форматы вечера и специальные события. Если у события указана дата, она показывается вместо подписи «Ежедневно».</p>
-        <button type="button" className="admin-btn admin-btn--gold" onClick={openCreate}>
+        <button type="button" className="admin-btn admin-btn--silver" onClick={openCreate}>
           <Plus size={16} /> Добавить событие
         </button>
       </div>
@@ -859,7 +961,7 @@ function EventsTab({ events, setEvents, run, refreshOverview }: { events: AdminE
             <div className="admin-form-row">
               <label className="admin-field admin-field--full">
                 <span>Название *</span>
-                <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Например: Премьера шоу-программы «Новая ночь»" required maxLength={120} />
+                <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Например: Премьера кабаре-шоу «Новая ночь»" required maxLength={120} />
               </label>
             </div>
             <div className="admin-form-row">
@@ -907,15 +1009,20 @@ function EventsTab({ events, setEvents, run, refreshOverview }: { events: AdminE
               </label>
             </div>
             <div className="admin-form-row">
-              <label className="admin-field">
-                <span>Постер (файл из галереи или URL) *</span>
-                <input list="admin-images" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="/images/showgirls-floor.webp" required />
-                <datalist id="admin-images">
-                  {IMAGE_OPTIONS.map((src) => (
-                    <option key={src} value={src} />
-                  ))}
-                </datalist>
-              </label>
+              <MediaUploadField
+                id="admin-images"
+                label="Постер события *"
+                value={form.image}
+                onChange={(image) => setForm({ ...form, image })}
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                placeholder="/images/showgirls-floor.webp"
+                hint="Загрузите файл (JPG, PNG, WebP, GIF, AVIF — до 15 МБ) или выберите готовый из списка."
+                uploads={uploads}
+                onUploaded={onUploaded}
+                showToast={showToast}
+                handleError={handleError}
+                required
+              />
               <label className="admin-field admin-field--narrow">
                 <span>Порядок</span>
                 <input type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} min={0} max={999} />
@@ -929,7 +1036,7 @@ function EventsTab({ events, setEvents, run, refreshOverview }: { events: AdminE
               <button type="button" className="admin-btn admin-btn--ghost" onClick={close} disabled={saving}>
                 Отмена
               </button>
-              <button type="submit" className="admin-btn admin-btn--gold" disabled={saving}>
+              <button type="submit" className="admin-btn admin-btn--silver" disabled={saving}>
                 {saving ? <Loader2 size={15} className="spin" /> : <Check size={15} />} {editing ? 'Сохранить изменения' : 'Добавить событие'}
               </button>
             </div>
@@ -1023,9 +1130,9 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
     <div className="admin-section">
       <div className="admin-toolbar">
         <p className="admin-toolbar-text">
-          Меню на сайте изначально не заполнено — мы не публикуем неподтверждённые блюда и цены. Добавьте реальные позиции: они сразу появятся в блоке «Ресторан и бар». Пока позиций нет, на сайте показывается аккуратная заглушка с разделами кухни, бара и кальянов.
+          Меню на сайте изначально не заполнено — мы не публикуем неподтверждённые блюда и цены. Добавьте реальные позиции: они сразу появятся в блоке «Лаунж-бар». Пока позиций нет, на сайте показывается аккуратная заглушка с разделами кухни, бара и кальянов.
         </p>
-        <button type="button" className="admin-btn admin-btn--gold" onClick={openCreate}>
+        <button type="button" className="admin-btn admin-btn--silver" onClick={openCreate}>
           <Plus size={16} /> Добавить позицию
         </button>
       </div>
@@ -1035,7 +1142,7 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
           <UtensilsCrossed size={26} />
           <h3>Меню пока не заполнено</h3>
           <p>Добавьте позиции кухни, авторского бара и кальянного меню. Названия, описания и цены — только подтверждённые клубом.</p>
-          <button type="button" className="admin-btn admin-btn--gold" onClick={openCreate}>
+          <button type="button" className="admin-btn admin-btn--silver" onClick={openCreate}>
             <Plus size={16} /> Добавить первую позицию
           </button>
         </div>
@@ -1127,7 +1234,7 @@ function MenuTab({ menu, setMenu, run, refreshOverview }: { menu: AdminMenuItem[
               <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setOpen(false)} disabled={saving}>
                 Отмена
               </button>
-              <button type="submit" className="admin-btn admin-btn--gold" disabled={saving}>
+              <button type="submit" className="admin-btn admin-btn--silver" disabled={saving}>
                 {saving ? <Loader2 size={15} className="spin" /> : <Check size={15} />} Сохранить
               </button>
             </div>
@@ -1152,7 +1259,7 @@ interface GalleryFormState {
 
 const EMPTY_GALLERY: GalleryFormState = { type: 'photo', url: '', poster: '', caption: '', category: 'interior', order: 10, published: true };
 
-function GalleryTab({ gallery, setGallery, run, refreshOverview }: { gallery: AdminGalleryItem[]; setGallery: Dispatch<SetStateAction<AdminGalleryItem[]>>; run: (fn: () => Promise<void>, ok: string) => Promise<void>; refreshOverview: () => void }) {
+function GalleryTab({ gallery, setGallery, run, refreshOverview, uploads, onUploaded, showToast, handleError, uploadsEnabled }: { gallery: AdminGalleryItem[]; setGallery: Dispatch<SetStateAction<AdminGalleryItem[]>>; run: (fn: () => Promise<void>, ok: string) => Promise<void>; refreshOverview: () => void; uploadsEnabled: boolean } & MediaTabProps) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<AdminGalleryItem | null>(null);
   const [form, setForm] = useState<GalleryFormState>(EMPTY_GALLERY);
@@ -1222,12 +1329,18 @@ function GalleryTab({ gallery, setGallery, run, refreshOverview }: { gallery: Ad
     <div className="admin-section">
       <div className="admin-toolbar">
         <p className="admin-toolbar-text">
-          Фотографии и видео для иммерсивной галереи «Интерьер» (категория «Интерьер») и полноэкранной галереи. Видео подключается прямой ссылкой на MP4 / WebM / MOV; для него можно указать постер.
+          Загружайте фото и видео прямо в форме: файлы сохраняются на сервере и получают постоянную ссылку, которая работает на любом домене. Также можно указать внешнюю ссылку на MP4 / WebM / MOV и постер.
         </p>
-        <button type="button" className="admin-btn admin-btn--gold" onClick={openCreate}>
+        <button type="button" className="admin-btn admin-btn--silver" onClick={openCreate}>
           <Plus size={16} /> Добавить медиа
         </button>
       </div>
+
+      {!uploadsEnabled && (
+        <div className="admin-alert admin-alert--warn">
+          <ShieldAlert size={17} /> Загрузка файлов недоступна на serverless-хостинге: файловая система доступна только для чтения. Разместите API на Node/VPS с постоянным диском или используйте внешние ссылки на файлы.
+        </div>
+      )}
 
       <div className="admin-gallery-grid">
         {gallery.map((item) => (
@@ -1289,27 +1402,34 @@ function GalleryTab({ gallery, setGallery, run, refreshOverview }: { gallery: Ad
                 </select>
               </label>
             </div>
-            <label className="admin-field">
-              <span>{form.type === 'video' ? 'Прямая ссылка на видео (MP4 / WebM / MOV) *' : 'Ссылка на фото (/images/... или https://...) *'}</span>
-              <input list={form.type === 'photo' ? 'admin-gallery-images' : undefined} value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder={form.type === 'video' ? 'https://cdn.example.com/show.mp4' : '/images/lounge.webp'} required />
-              {form.type === 'photo' && (
-                <datalist id="admin-gallery-images">
-                  {IMAGE_OPTIONS.map((src) => (
-                    <option key={src} value={src} />
-                  ))}
-                </datalist>
-              )}
-            </label>
+            <MediaUploadField
+              id={form.type === 'video' ? 'admin-gallery-videos' : 'admin-gallery-images'}
+              label={form.type === 'video' ? 'Видео (MP4 / WebM / MOV) *' : 'Фото *'}
+              value={form.url}
+              onChange={(url) => setForm({ ...form, url })}
+              accept={form.type === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/jpeg,image/png,image/webp,image/gif,image/avif'}
+              placeholder={form.type === 'video' ? 'https://cdn.example.com/show.mp4' : '/images/lounge.webp'}
+              hint={form.type === 'video' ? 'Загрузите видео до 200 МБ или укажите прямую ссылку на MP4/WebM/MOV.' : 'Загрузите фото до 15 МБ или выберите готовое из списка.'}
+              uploads={uploads}
+              onUploaded={onUploaded}
+              showToast={showToast}
+              handleError={handleError}
+              required
+            />
             {form.type === 'video' && (
-              <label className="admin-field">
-                <span>Постер видео (необязательно)</span>
-                <input list="admin-gallery-posters" value={form.poster} onChange={(e) => setForm({ ...form, poster: e.target.value })} placeholder="/images/showgirls-floor.webp" />
-                <datalist id="admin-gallery-posters">
-                  {IMAGE_OPTIONS.map((src) => (
-                    <option key={src} value={src} />
-                  ))}
-                </datalist>
-              </label>
+              <MediaUploadField
+                id="admin-gallery-posters"
+                label="Постер видео (необязательно)"
+                value={form.poster}
+                onChange={(poster) => setForm({ ...form, poster })}
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                placeholder="/images/showgirls-floor.webp"
+                hint="Первый кадр видео. Если не задан, галерея покажет заглушку."
+                uploads={uploads}
+                onUploaded={onUploaded}
+                showToast={showToast}
+                handleError={handleError}
+              />
             )}
             <label className="admin-field">
               <span>Подпись</span>
@@ -1329,7 +1449,7 @@ function GalleryTab({ gallery, setGallery, run, refreshOverview }: { gallery: Ad
               <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setOpen(false)} disabled={saving}>
                 Отмена
               </button>
-              <button type="submit" className="admin-btn admin-btn--gold" disabled={saving}>
+              <button type="submit" className="admin-btn admin-btn--silver" disabled={saving}>
                 {saving ? <Loader2 size={15} className="spin" /> : <Check size={15} />} Сохранить
               </button>
             </div>
@@ -1458,7 +1578,7 @@ function SettingsTab({ settings, setSettings, run, showToast, handleError, refre
                 {testing ? <Loader2 size={15} className="spin" /> : <Send size={15} />} Отправить тест
               </button>
             </div>
-            <button type="submit" className="admin-btn admin-btn--gold" disabled={savingTg}>
+            <button type="submit" className="admin-btn admin-btn--silver" disabled={savingTg}>
               {savingTg ? <Loader2 size={15} className="spin" /> : <Check size={15} />} Сохранить Telegram
             </button>
           </div>
@@ -1489,7 +1609,7 @@ function SettingsTab({ settings, setSettings, run, showToast, handleError, refre
             </label>
           </div>
           <div className="admin-form-actions">
-            <button type="submit" className="admin-btn admin-btn--gold" disabled={savingAnalytics}>
+            <button type="submit" className="admin-btn admin-btn--silver" disabled={savingAnalytics}>
               {savingAnalytics ? <Loader2 size={15} className="spin" /> : <Check size={15} />} Сохранить аналитику
             </button>
           </div>
@@ -1504,6 +1624,7 @@ function SettingsTab({ settings, setSettings, run, showToast, handleError, refre
           <li>Заявка с сайта сохраняется со статусом «Ожидает подтверждения». Бронирование считается подтверждённым только после того, как администратор нажмёт «Подтвердить».</li>
           <li>Гость может проверить статус по номеру заявки и контакту в форме бронирования — комментарий администратора тоже отображается.</li>
           <li>Афиша, меню и галерея обновляются на сайте сразу после сохранения. Черновики скрыты от посетителей.</li>
+          <li>Фото и видео загружаются прямо из форм афиши и галереи: файлы хранятся в <code>DATA_DIR/uploads</code> и отдаются по адресу <code>/uploads/…</code>, который работает на любом домене.</li>
           <li>Пароль администратора и секрет сессий задаются в <code>.env</code> (<code>ADMIN_PASSWORD</code>, <code>SESSION_SECRET</code>). После изменения перезапустите сервер.</li>
         </ul>
       </div>

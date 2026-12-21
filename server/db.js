@@ -4,11 +4,20 @@ import { fileURLToPath } from 'node:url';
 import { createSeed } from './seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.join(__dirname, 'data');
+// Каталог данных можно вынести на постоянный диск хостинга через DATA_DIR.
+// По умолчанию — server/data рядом с сервером: db.json + uploads/.
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
+const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 // На Vercel/serverless файловая система доступна только для чтения,
 // поэтому данные живут в памяти процесса (для постоянства нужен внешний DB).
 const SERVERLESS = Boolean(process.env.VERCEL || process.env.SERVERLESS);
+
+function ensureUploadsDir() {
+  if (SERVERLESS) return false;
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  return true;
+}
 
 let cache = null;
 
@@ -73,4 +82,4 @@ export function mutate(fn) {
   return result;
 }
 
-export { DB_FILE };
+export { DB_FILE, DATA_DIR, UPLOADS_DIR, ensureUploadsDir, SERVERLESS };

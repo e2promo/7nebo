@@ -10,7 +10,7 @@
   height: 2px;
   z-index: 1100;
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--red-bright), var(--red) 35%, var(--gold) 100%);
+  background: linear-gradient(90deg, var(--red-bright), var(--red) 35%, var(--silver) 100%);
   pointer-events: none;
 }
 
@@ -33,7 +33,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(8, 6, 7, 0.82) 0%, rgba(8, 6, 7, 0.32) 55%, transparent 100%);
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.82) 0%, rgba(10, 10, 10, 0.32) 55%, transparent 100%);
   opacity: 1;
   transition: opacity 0.4s ease;
   pointer-events: none;
@@ -41,7 +41,7 @@
 
 .site-header.is-scrolled,
 .site-header.is-menu-open {
-  background: rgba(8, 6, 7, 0.84);
+  background: rgba(10, 10, 10, 0.84);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
   border-bottom-color: var(--line);
@@ -89,6 +89,18 @@
   white-space: nowrap;
 }
 
+.logo-wordmark {
+  display: block;
+  width: auto;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5));
+}
+
+.logo-lockup--mono .logo-wordmark {
+  filter: grayscale(1) brightness(1.6);
+}
+
 .logo-lockup--mono .logo-mark {
   filter: grayscale(1) brightness(1.8);
 }
@@ -105,10 +117,9 @@
   opacity: 0.88;
 }
 
-.header-logo-svg {
-  width: clamp(124px, 10.8vw, 156px);
-  height: auto;
-  filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.55));
+.header-logo-svg .logo-wordmark {
+  height: clamp(32px, 3vw, 40px);
+  width: auto;
 }
 
 .main-nav {
@@ -126,7 +137,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(243, 236, 228, 0.72);
+  color: rgba(217, 217, 217, 0.72);
   white-space: nowrap;
   transition: color 0.3s ease;
 }
@@ -138,7 +149,7 @@
   right: 0;
   bottom: 2px;
   height: 1px;
-  background: linear-gradient(90deg, var(--red-bright), var(--gold));
+  background: linear-gradient(90deg, var(--red-bright), var(--silver));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.4s var(--ease-out);
@@ -172,16 +183,16 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(198, 161, 91, 0.36);
+  border: 1px solid rgba(140, 142, 145, 0.36);
   border-radius: 2px;
-  color: var(--gold-light);
-  background: rgba(12, 8, 10, 0.4);
+  color: var(--silver-light);
+  background: rgba(18, 18, 19, 0.4);
   transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
 }
 
 .burger:hover {
-  border-color: var(--gold);
-  background: rgba(198, 161, 91, 0.12);
+  border-color: var(--silver);
+  background: rgba(140, 142, 145, 0.12);
   color: #fff;
 }
 
@@ -207,14 +218,8 @@
   .header-cta {
     display: none;
   }
-  .header-logo-svg {
-    width: 128px;
-  }
-  .header-logo-svg .logo-mark {
-    height: 36px;
-  }
-  .header-logo-svg .logo-word {
-    font-size: 1.45rem;
+  .header-logo-svg .logo-wordmark {
+    height: 30px;
   }
   .header-actions {
     gap: 10px;
@@ -235,7 +240,7 @@
   position: fixed;
   inset: 0;
   z-index: 990;
-  background: radial-gradient(ellipse at 80% 0%, rgba(81, 0, 13, 0.72) 0%, rgba(8, 6, 7, 0.98) 48%, #080607 100%);
+  background: radial-gradient(ellipse at 80% 0%, rgba(58, 60, 62, 0.72) 0%, rgba(10, 10, 10, 0.98) 48%, #0A0A0A 100%);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -247,7 +252,7 @@
   width: 70vw;
   height: 70vw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(201, 0, 32, 0.28) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(230, 30, 30, 0.28) 0%, transparent 65%);
   pointer-events: none;
   filter: blur(10px);
 }
@@ -289,21 +294,21 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: var(--gold);
+  color: var(--silver);
   flex: none;
 }
 
 .mobile-nav-link svg {
   margin-left: auto;
   align-self: center;
-  color: var(--gold);
+  color: var(--silver);
   opacity: 0.55;
   transition: transform 0.3s var(--ease-out), opacity 0.3s ease;
 }
 
 .mobile-nav-link:hover,
 .mobile-nav-link:active {
-  color: var(--gold-light);
+  color: var(--silver-light);
   padding-left: 8px;
 }
 
@@ -338,7 +343,7 @@
 /* ---------- Footer ---------- */
 .site-footer {
   position: relative;
-  background: #050405;
+  background: #080808;
   border-top: 1px solid var(--line);
   padding: clamp(64px, 7vw, 96px) 0 26px;
   overflow: hidden;
@@ -352,7 +357,7 @@
   width: 900px;
   height: 420px;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse, rgba(201, 0, 32, 0.16) 0%, transparent 68%);
+  background: radial-gradient(ellipse, rgba(230, 30, 30, 0.16) 0%, transparent 68%);
   pointer-events: none;
 }
 
@@ -369,15 +374,9 @@
   margin-bottom: 18px;
 }
 
-.footer-logo .logo-svg {
-  width: 214px;
-  height: auto;
-}
-.footer-logo .logo-mark {
-  height: 60px;
-}
-.footer-logo .logo-word {
-  font-size: 2.5rem;
+.footer-logo .logo-wordmark {
+  height: 56px;
+  width: auto;
 }
 
 .footer-tagline {
@@ -385,7 +384,7 @@
   font-style: italic;
   font-size: clamp(1.3rem, 1.8vw, 1.6rem);
   line-height: 1.25;
-  color: var(--gold-light);
+  color: var(--silver-light);
   margin-bottom: 14px;
 }
 
@@ -413,7 +412,7 @@
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--silver);
   margin-bottom: 20px;
 }
 
@@ -430,7 +429,7 @@
 }
 
 .footer-col ul a:hover {
-  color: var(--gold-light);
+  color: var(--silver-light);
   padding-left: 5px;
 }
 
@@ -446,7 +445,7 @@
 .footer-info li svg {
   flex: none;
   margin-top: 4px;
-  color: var(--gold);
+  color: var(--silver);
 }
 
 .footer-info strong {
@@ -477,7 +476,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-light);
+  color: var(--silver-light);
   text-align: left;
   transition: color 0.25s ease;
 }
@@ -502,7 +501,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
   line-height: 1.6;
-  color: rgba(243, 236, 228, 0.38);
+  color: rgba(217, 217, 217, 0.38);
 }
 
 /* ---------- Mobile sticky bar ---------- */
@@ -521,7 +520,7 @@
     align-items: center;
     gap: 10px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: rgba(8, 6, 7, 0.9);
+    background: rgba(10, 10, 10, 0.9);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     border-top: 1px solid var(--line);
@@ -540,9 +539,9 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    border: 1px solid rgba(198, 161, 91, 0.32);
+    border: 1px solid rgba(140, 142, 145, 0.32);
     border-radius: 2px;
-    color: var(--gold-light);
+    color: var(--silver-light);
     font-size: 9px;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -620,14 +619,8 @@
     flex-direction: column;
     gap: 8px;
   }
-  .footer-logo .logo-svg {
-    width: 190px;
-  }
-  .footer-logo .logo-mark {
-    height: 52px;
-  }
-  .footer-logo .logo-word {
-    font-size: 2.15rem;
+  .footer-logo .logo-wordmark {
+    height: 46px;
   }
 }
 
@@ -681,9 +674,9 @@
   position: relative;
   z-index: 2;
   overflow: hidden;
-  background: #0a0708;
-  border-top: 1px solid rgba(198, 161, 91, 0.18);
-  border-bottom: 1px solid rgba(198, 161, 91, 0.18);
+  background: #0B0B0B;
+  border-top: 1px solid rgba(140, 142, 145, 0.18);
+  border-bottom: 1px solid rgba(140, 142, 145, 0.18);
   padding: 20px 0;
 }
 
@@ -700,12 +693,12 @@
 
 .marquee::before {
   left: 0;
-  background: linear-gradient(90deg, #0a0708, transparent);
+  background: linear-gradient(90deg, #0B0B0B, transparent);
 }
 
 .marquee::after {
   right: 0;
-  background: linear-gradient(270deg, #0a0708, transparent);
+  background: linear-gradient(270deg, #0B0B0B, transparent);
 }
 
 .marquee-track {
@@ -726,7 +719,7 @@
   line-height: 1;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(243, 236, 228, 0.82);
+  color: rgba(217, 217, 217, 0.82);
 }
 
 .marquee-item i {

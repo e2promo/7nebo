@@ -25,7 +25,7 @@ export function FinalCta({ onOpenRules }: { onOpenRules: () => void }) {
           </h2>
         </Reveal>
         <Reveal delay={0.16}>
-          <p className="final-cta-sub">Ресторан. Лаундж. Караоке. Шоу, которое невозможно забыть.</p>
+          <p className="final-cta-sub">Караоке. Шоу-клуб. Театр. Лаунж-бар, где вечер становится историей.</p>
         </Reveal>
         <Reveal delay={0.24} className="final-cta-actions">
           <button

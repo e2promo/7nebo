@@ -62,7 +62,7 @@ def make_og() -> None:
     bg = bg.resize((int(bg.width * H / bg.height), H), Image.Resampling.LANCZOS)
     # shift to show performers on the right side
     left = max(0, bg.width - W - 40)
-    canvas = Image.new("RGB", (W, H), (8, 6, 7))
+    canvas = Image.new("RGB", (W, H), (10, 10, 10))
     canvas.paste(bg.crop((left, 0, left + min(W, bg.width), H)), (max(0, W - bg.width + left), 0))
 
     # cinematic gradient scrim: dark from left, red glow bottom
@@ -71,15 +71,15 @@ def make_og() -> None:
     for x in range(W):
         for y in range(0, H, 2):
             a = int(250 * max(0.0, 1 - x / 860) ** 1.25)
-            px[x, y] = (8, 6, 7, a)
-            px[x, y + 1] = (8, 6, 7, a)
+            px[x, y] = (10, 10, 10, a)
+            px[x, y + 1] = (10, 10, 10, a)
     canvas = Image.alpha_composite(canvas.convert("RGBA"), scrim)
     # bottom vignette
     vig = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(vig)
     for y in range(H - 220, H):
         a = int(170 * ((y - (H - 220)) / 220) ** 1.4)
-        d.line([(0, y), (W, y)], fill=(8, 6, 7, a))
+        d.line([(0, y), (W, y)], fill=(10, 10, 10, a))
     canvas = Image.alpha_composite(canvas, vig)
 
     font_dir = ROOT / "public" / "fonts"
@@ -95,12 +95,12 @@ def make_og() -> None:
     sans = (lambda s: ImageFont.truetype(sans_file, s)) if sans_file else (lambda s: ImageFont.load_default())
 
     d = ImageDraw.Draw(canvas)
-    gold = (198, 161, 91, 255)
-    red = (201, 0, 32, 255)
-    white = (255, 255, 255, 255)
+    silver = (217, 217, 217, 255)
+    red = (230, 30, 30, 255)
+    white = (232, 236, 239, 255)
 
     # small label
-    d.text((78, 76), "ШОУ-КЛУБ  ·  ДОНЕЦК", font=sans(22), fill=gold)
+    d.text((78, 76), "КАРАОКЕ  ·  ШОУ-КЛУБ  ·  ТЕАТР  ·  ЛАУНЖ-БАР", font=sans(20), fill=silver)
     # big wordmark
     d.text((70, 106), "7 НЕБО", font=serif(146), fill=white)
     # red rule
@@ -108,10 +108,10 @@ def make_og() -> None:
     # headline
     d.text((76, 330), "ТВОЙ ВЕЧЕР", font=serif(74), fill=white)
     d.text((76, 400), "НА СЕДЬМОМ НЕБЕ", font=serif(74), fill=white)
-    d.text((80, 512), "Ресторан. Лаундж. Караоке. Шоу.", font=sans(26), fill=(236, 224, 214, 255))
+    d.text((80, 512), "Караоке. Шоу-клуб. Театр. Лаунж-бар.", font=sans(26), fill=(217, 217, 217, 255))
     # age badge
-    d.rounded_rectangle([1080, 40, 1146, 82], radius=6, outline=gold, width=2)
-    d.text((1093, 47), "18+", font=sans(24), fill=gold)
+    d.rounded_rectangle([1080, 40, 1146, 82], radius=6, outline=silver, width=2)
+    d.text((1093, 47), "18+", font=sans(24), fill=silver)
     canvas.convert("RGB").save(OUT / "og-image.jpg", "JPEG", quality=88, optimize=True)
     print("og-image.jpg", (OUT / "og-image.jpg").stat().st_size // 1024, "KB")
 

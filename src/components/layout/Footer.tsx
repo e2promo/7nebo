@@ -18,11 +18,11 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
             </a>
             <p className="footer-tagline">{BRAND.tagline}</p>
             <p className="footer-about">
-              Премиальное пространство в центре Донецка: ресторан, лаундж, караоке, театрализованные шоу, авторский бар и пять приватных Chill-out студий.
+              Театр, шоу-клуб, караоке и лаунж-бар в центре Донецка: ужин и караоке до 22:00, кабаре-шоу после 22:00, авторский бар, кальяны и приватные караоке-комнаты.
             </p>
             <div className="footer-badges">
               <span className="age-chip">18+</span>
-              <span>Шоу-клуб · Донецк</span>
+              <span>Театр · Шоу-клуб · Караоке · Лаунж-бар</span>
             </div>
           </div>
 
@@ -43,19 +43,19 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
               <li>
                 <Clock size={15} />
                 <span>
-                  <strong>18:00–22:00</strong> — лаунж-караоке: кухня, кальяны, открытый микрофон
+                  <strong>18:00–22:00</strong> — ужин и караоке: кухня, кальяны, открытый микрофон
                 </span>
               </li>
               <li>
                 <Clock size={15} />
                 <span>
-                  <strong>22:00+</strong> — шоу-клуб: театрализованная программа, живой вокал, Go-Go
+                  <strong>22:00+</strong> — кабаре-шоу: театрализованная программа, живой вокал, Go-Go
                 </span>
               </li>
               <li>
                 <MapPin size={15} />
                 <span>
-                  <strong>Донецк</strong>, центр города · 400 м² · два этажа · 5 Chill-out студий
+                  <strong>Донецк</strong>, центр города · 400 м² · два этажа · приватные караоке-комнаты
                 </span>
               </li>
               <li>
@@ -89,7 +89,7 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
         </div>
 
         <div className="footer-bottom">
-          <span>© {year} Шоу-клуб «7 НЕБО». Все права защищены.</span>
+          <span>© {year} «7 НЕБО» — театр, шоу-клуб, караоке, лаунж-бар. Все права защищены.</span>
           <span>Информация на сайте не является публичной офертой. Условия и цены уточняйте у администратора.</span>
           <span>18+</span>
         </div>
