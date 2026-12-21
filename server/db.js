@@ -203,6 +203,16 @@ export async function storageDelete(name) {
   });
 }
 
+/** Диагностика без секретов: можно показывать в /api/health. */
+export function remoteStatus() {
+  return {
+    enabled: REMOTE_DB,
+    ready: remoteReady,
+    table: SUPABASE_TABLE,
+    bucket: SUPABASE_BUCKET,
+  };
+}
+
 export {
   DB_FILE,
   DATA_DIR,

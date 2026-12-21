@@ -8,6 +8,7 @@ import {
   loadDb,
   mutate,
   initRemoteDb,
+  remoteStatus,
   UPLOADS_DIR,
   ensureUploadsDir,
   SERVERLESS,
@@ -120,7 +121,7 @@ function requireAdmin(req, res, next) {
 
 // ---------- public API ----------
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: '7nebo-api', time: nowIso() });
+  res.json({ ok: true, service: '7nebo-api', time: nowIso(), storage: REMOTE_DB ? 'supabase' : (SERVERLESS ? 'memory' : 'disk'), remote: remoteStatus() });
 });
 
 app.get('/api/content', (_req, res) => {
@@ -804,7 +805,13 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Внутренняя ошибка сервера. Попробуйте ещё раз.' });
 });
 
-await initRemoteDb();
+// Supabase может быть временно недоступен или не настроен: сайт должен подняться
+// даже в этом случае, чтобы ошибка конфигурации не превращалась в полный outage.
+try {
+  await initRemoteDb();
+} catch (err) {
+  console.error('[supabase] Не удалось загрузить CMS, работаем в памяти:', err.message);
+}
 loadDb();
 
 export { app };
