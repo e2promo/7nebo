@@ -111,7 +111,7 @@ export function FlirtFactor() {
 
                   <button
                     type="button"
-                    className="btn btn-gold btn-block btn-lg"
+                    className="btn btn-silver btn-block btn-lg"
                     onClick={() => {
                       track('compass_book', { mood: mood.id });
                       openBooking({

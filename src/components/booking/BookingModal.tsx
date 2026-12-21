@@ -451,7 +451,7 @@ export function BookingModal({ open, prefill, instanceKey, onClose, onOpenRules 
                     {Object.values(errors).some(Boolean) && <div className="form-alert" role="alert">Проверьте параметры вечера: {Object.values(errors).find(Boolean)}</div>}
 
                     <div className="booking-actions">
-                      <button type="button" className="btn btn-gold btn-block" onClick={goNext}>
+                      <button type="button" className="btn btn-silver btn-block" onClick={goNext}>
                         Далее: контакты <ArrowRight size={16} />
                       </button>
                     </div>
@@ -694,7 +694,7 @@ export function BookingModal({ open, prefill, instanceKey, onClose, onOpenRules 
                   </div>
                 </div>
                 <div className="success-actions">
-                  <button type="button" className="btn btn-gold" onClick={onClose}>
+                  <button type="button" className="btn btn-silver" onClick={onClose}>
                     Понятно
                   </button>
                   <button
@@ -759,7 +759,7 @@ export function BookingModal({ open, prefill, instanceKey, onClose, onOpenRules 
                     <button type="button" className="btn btn-ghost" onClick={() => setView('form')}>
                       <ArrowLeft size={15} /> Назад
                     </button>
-                    <button type="submit" className="btn btn-gold" disabled={statusLoading}>
+                    <button type="submit" className="btn btn-silver" disabled={statusLoading}>
                       {statusLoading ? <Loader2 size={16} className="spin" /> : <ShieldCheck size={15} />} Проверить
                     </button>
                   </div>

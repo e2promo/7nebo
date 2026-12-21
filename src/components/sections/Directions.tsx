@@ -136,7 +136,7 @@ export function Directions() {
                   <div className="direction-scene-actions">
                     <button
                       type="button"
-                      className="btn btn-gold"
+                      className="btn btn-silver"
                       onClick={() => {
                         track('direction_book', { id: current.id });
                         openBooking({ format: current.format, zone: current.zone, source: `direction_${current.id}` });

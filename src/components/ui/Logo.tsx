@@ -22,5 +22,5 @@ export function Logo({ className = '', title = '7 НЕБО', monochrome = false 
 
 /** Знак без надписи — для компактных мест. */
 export function LogoMark({ className = '' }: { className?: string }) {
-  return <img className={`logo-mark ${className}`.trim()} src={LOGO_MARK} alt="7 НЕБО" width={427} height={442} />;
+  return <img className={`logo-mark ${className}`.trim()} src={LOGO_MARK} alt="7 НЕБО" width={520} height={579} />;
 }

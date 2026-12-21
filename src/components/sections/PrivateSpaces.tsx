@@ -98,7 +98,7 @@ export function PrivateSpaces() {
               <div className="private-actions">
                 <button
                   type="button"
-                  className="btn btn-gold btn-lg"
+                  className="btn btn-silver btn-lg"
                   onClick={() => {
                     track('cta_click', { place: 'private_chillout' });
                     openBooking({ format: 'private', zone: 'chillout', time: '20:00', source: 'private_chillout' });

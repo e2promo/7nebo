@@ -85,7 +85,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
             <span className="age-chip" title="Вход с 18 лет при наличии документа">
               18+
             </span>
-            <button type="button" className="btn btn-gold btn-sm header-cta" onClick={handleBook}>
+            <button type="button" className="btn btn-silver btn-sm header-cta" onClick={handleBook}>
               Забронировать
             </button>
             <button
@@ -141,7 +141,7 @@ export function Header({ menuOpen, setMenuOpen, onOpenRules }: HeaderProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.42, duration: 0.4 }}
               >
-                <button type="button" className="btn btn-gold btn-block" onClick={handleBook}>
+                <button type="button" className="btn btn-silver btn-block" onClick={handleBook}>
                   Забронировать вечер
                 </button>
                 <div className="mobile-menu-meta">

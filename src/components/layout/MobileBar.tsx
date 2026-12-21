@@ -30,7 +30,7 @@ export function MobileBar({ onOpenMenu, menuOpen }: MobileBarProps) {
       </button>
       <button
         type="button"
-        className="btn btn-gold mobile-bar-cta"
+        className="btn btn-silver mobile-bar-cta"
         onClick={() => {
           track('cta_click', { place: 'mobile_bar' });
           openBooking({ source: 'mobile_bar' });

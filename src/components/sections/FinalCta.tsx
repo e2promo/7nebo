@@ -25,12 +25,12 @@ export function FinalCta({ onOpenRules }: { onOpenRules: () => void }) {
           </h2>
         </Reveal>
         <Reveal delay={0.16}>
-          <p className="final-cta-sub">Караоке. Шоу-клуб. Театр. Лаунж-бар, где вечер становится историей.</p>
+          <p className="final-cta-sub">Караоке. Шоу-клуб. Театр. Лаунж-бар. Твой вечер становится историей.</p>
         </Reveal>
         <Reveal delay={0.24} className="final-cta-actions">
           <button
             type="button"
-            className="btn btn-gold btn-xl"
+            className="btn btn-silver btn-xl"
             onClick={() => {
               track('cta_click', { place: 'final_cta' });
               openBooking({ source: 'final_cta' });
