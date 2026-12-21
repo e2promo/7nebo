@@ -435,7 +435,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(12px, 1.8vw, 26px);
   align-items: start;
-  margin-bottom: clamp(80px, 10vw, 150px);
+  margin-top: clamp(56px, 7vw, 96px);
 }
 
 .show-card {
@@ -451,14 +451,16 @@
 
 .show-card-media {
   position: relative;
-  aspect-ratio: 0.76;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
+  background: #000;
 }
 
 .show-card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   will-change: transform;
 }
 
@@ -497,9 +499,15 @@
   color: var(--muted);
 }
 
+/* ---------- Афиша / Шоу-клуб ---------- */
+/* Блоки идут по порядку: сначала афиша, затем шоу-клуб. */
 .playbill {
+  padding-bottom: clamp(56px, 7vw, 96px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.show-club {
   padding-top: clamp(56px, 7vw, 96px);
-  border-top: 1px solid var(--line-soft);
 }
 
 .playbill-head {
@@ -565,26 +573,32 @@
 .playbill-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 28px);
+  gap: clamp(14px, 2vw, 26px);
+  align-items: stretch;
 }
 
+/* Карточка афиши — цельный контейнер 3:4: постер на всю площадь, текст поверх. */
 .event-poster {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
   border: 1px solid rgba(140, 142, 145, 0.2);
-  background: #0D0D0D;
+  background: #000;
   overflow: hidden;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  isolation: isolate;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.5s var(--ease-out);
 }
 
 .event-poster:hover {
-  border-color: rgba(140, 142, 145, 0.55);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  border-color: rgba(216, 220, 224, 0.55);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+  transform: translateY(-4px);
 }
 
 .event-poster-media {
-  position: relative;
-  aspect-ratio: 1.28;
+  position: absolute;
+  inset: 0;
+  background: #000;
   overflow: hidden;
 }
 
@@ -593,74 +607,136 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s var(--ease-out);
+  object-position: center top;
+  transition: transform 0.9s var(--ease-out);
 }
 
 .event-poster:hover .event-poster-media img,
 .event-poster:hover .event-poster-media video {
-  transform: scale(1.06);
+  transform: scale(1.045);
 }
 
 .event-poster-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 10, 10, 0.55), transparent 45%, rgba(10, 10, 10, 0.82));
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.15) 42%, rgba(6, 6, 6, 0.94) 100%);
+  pointer-events: none;
 }
 
 .event-poster-top {
   position: absolute;
+  z-index: 2;
   left: 16px;
   right: 16px;
   top: 14px;
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 8px;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  line-height: 1.4;
 }
 
 .event-poster-date { color: #fff; }
-.event-poster-cat { color: var(--silver-light); }
 
-.event-poster-time {
+.event-poster-cat {
+  flex: none;
+  padding: 5px 9px;
+  border: 1px solid rgba(216, 220, 224, 0.32);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(6px);
+  color: var(--silver-pale);
+}
+
+/* Тело — текстовая плашка внизу карточки. */
+.event-poster-body {
   position: absolute;
-  left: 16px;
-  bottom: 14px;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 18px 18px;
+}
+
+.event-poster-time-bar {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--silver-light);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
 }
 
-.event-poster-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 10px;
-  padding: 20px 18px 22px;
+.event-poster-time-bar::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--red-bright);
 }
 
 .event-poster-body h4 {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: clamp(1.35rem, 1.7vw, 1.7rem);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: #fff;
+  text-wrap: balance;
 }
 
+/* Описание видно только на hover — по умолчанию не перегружает постер. */
 .event-poster-body p {
-  flex: 1;
-  font-size: 0.84rem;
-  line-height: 1.65;
-  color: var(--muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: rgba(214, 216, 218, 0.86);
+  transition: max-height 0.5s var(--ease-out), opacity 0.4s ease, margin 0.4s ease;
 }
 
-.event-poster-btn { margin-top: 6px; width: 100%; }
+.event-poster:hover .event-poster-body p,
+.event-poster:focus-within .event-poster-body p {
+  max-height: 8em;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+.event-poster-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 9px 14px;
+  border: 1px solid rgba(216, 220, 224, 0.4);
+  background: rgba(240, 240, 240, 0.06);
+  backdrop-filter: blur(4px);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silver-pale);
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.event-poster:hover .event-poster-btn,
+.event-poster-btn:focus-visible {
+  background: var(--silver-pale);
+  border-color: var(--silver-pale);
+  color: #111;
+}
 
 .playbill-empty {
   padding: 60px 24px;
@@ -1767,7 +1843,7 @@
 .event-row {
   position: relative;
   display: grid;
-  grid-template-columns: 52px 104px 1fr 150px 36px;
+  grid-template-columns: 52px 78px 1fr 150px 36px;
   gap: clamp(12px, 2vw, 28px);
   align-items: center;
   width: 100%;
@@ -1792,8 +1868,9 @@
 
 .event-row-thumb {
   display: block;
-  width: 104px;
-  height: 62px;
+  width: 78px;
+  aspect-ratio: 3 / 4;
+  height: auto;
   overflow: hidden;
   border: 1px solid rgba(140, 142, 145, 0.2);
 }
@@ -1801,7 +1878,8 @@
 .event-row-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #000;
 }
 
 .event-row-main {
@@ -1848,7 +1926,7 @@
 .events-preview {
   position: fixed;
   z-index: 800;
-  width: 320px;
+  width: 300px;
   height: 400px;
   pointer-events: none;
   overflow: hidden;
@@ -1859,7 +1937,8 @@
 .events-preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #000;
 }
 
 .events-preview span {
@@ -2344,6 +2423,15 @@
   .playbill-head { grid-template-columns: 1fr; gap: 16px; }
   .playbill-grid { gap: 12px; }
 
+  /* На тач-устройствах hover нет — показываем текст сразу. */
+  .event-poster-body p {
+    max-height: 8em;
+    opacity: 1;
+    -webkit-line-clamp: 2;
+    margin-top: 2px;
+  }
+  .event-poster:hover { transform: none; }
+
   .kitchen-grid { gap: 36px; }
   .kitchen-visual { position: static; }
   .kitchen-visual-frame { height: 480px; min-height: 0; }
@@ -2385,11 +2473,11 @@
   .interior-progress { display: none; }
 
   .event-row {
-    grid-template-columns: 34px 64px 1fr 24px;
+    grid-template-columns: 34px 54px 1fr 24px;
     gap: 10px;
     padding: 12px 4px;
   }
-  .event-row-thumb { width: 64px; height: 54px; }
+  .event-row-thumb { width: 54px; height: auto; aspect-ratio: 3 / 4; }
   .event-row-meta { display: none; }
   .event-row-main strong { font-size: 1.24rem; }
   .event-row-main small { font-size: 0.72rem; }
@@ -2411,9 +2499,12 @@
 
 @media (max-width: 599px) {
   .playbill-grid { grid-template-columns: 1fr; }
-  .event-poster-media { aspect-ratio: 1.6; }
+  .event-poster-media { aspect-ratio: 3 / 4; }
+  .event-poster-body { padding: 16px 14px 16px; }
+  .event-poster-body h4 { font-size: 1.3rem; }
+  .event-poster-body p { -webkit-line-clamp: 3; font-size: 0.78rem; }
   .show-grid { grid-template-columns: repeat(2, 1fr); }
-  .show-card-media { aspect-ratio: 0.7; }
+  .show-card-media { aspect-ratio: 3 / 4; }
   .show-card-body h3 { font-size: 1.1rem; }
   .direction-scene-info h3 { font-size: 2.2rem; }
   .direction-scene-info p { font-size: 0.85rem; }

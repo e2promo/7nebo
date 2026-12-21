@@ -118,34 +118,6 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
   return (
     <section id="show" className="section show-program" ref={sectionRef}>
       <div className="container">
-        <div className="section-head">
-          <Reveal>
-            <span className="eyebrow">Шоу-клуб</span>
-            <h2 className="section-title">
-              Каждый вечер — <em>новая премьера</em>
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1} className="section-lead">
-            <p>Кабаре-шоу: профессиональные артисты, костюмированные номера, хореография и живой вокал. С 22:00 основной зал превращается в сцену, а каждый гость становится главным героем.</p>
-          </Reveal>
-        </div>
-
-        <div className="show-grid">
-          {SHOW_CARDS.map((card, i) => (
-            <article className={`show-card show-card--${i + 1}`} key={card.title}>
-              <div className="show-card-media">
-                <img className="show-card-img" src={card.image} alt={card.alt} loading="lazy" decoding="async" />
-                <div className="show-card-shade" aria-hidden="true" />
-                <span className="show-card-index">0{i + 1}</span>
-              </div>
-              <div className="show-card-body">
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-
         <div className="playbill" id="playbill">
           <div className="playbill-head">
             <Reveal>
@@ -200,16 +172,16 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
                     >
                       <div className="event-poster-media">
                         <EventMedia event={ev} />
-                        <div className="event-poster-shade" aria-hidden="true" />
-                        <div className="event-poster-top">
-                          <span className="event-poster-date">{when}</span>
-                          <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
-                        </div>
-                        <div className="event-poster-time">
-                          <Clock size={14} /> {ev.time}
-                        </div>
+                      </div>
+                      <div className="event-poster-shade" aria-hidden="true" />
+                      <div className="event-poster-top">
+                        <span className="event-poster-date">{when}</span>
+                        <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
                       </div>
                       <div className="event-poster-body">
+                        <span className="event-poster-time-bar">
+                          <Clock size={13} /> {ev.time}
+                        </span>
                         <h4>{ev.title}</h4>
                         <p>{ev.description}</p>
                         <button
@@ -235,6 +207,36 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
             </motion.div>
           )}
           <p className="playbill-legal">Заявка с сайта носит предварительный характер. Бронирование считается подтверждённым только после проверки администратором.</p>
+        </div>
+
+        <div className="show-club">
+          <div className="section-head">
+            <Reveal>
+              <span className="eyebrow">Шоу-клуб</span>
+              <h2 className="section-title">
+                Каждый вечер — <em>новая премьера</em>
+              </h2>
+            </Reveal>
+            <Reveal delay={0.1} className="section-lead">
+              <p>Кабаре-шоу: профессиональные артисты, костюмированные номера, хореография и живой вокал. С 22:00 основной зал превращается в сцену, а каждый гость становится главным героем.</p>
+            </Reveal>
+          </div>
+
+          <div className="show-grid">
+          {SHOW_CARDS.map((card, i) => (
+            <article className={`show-card show-card--${i + 1}`} key={card.title}>
+              <div className="show-card-media">
+                <img className="show-card-img" src={card.image} alt={card.alt} loading="lazy" decoding="async" />
+                <div className="show-card-shade" aria-hidden="true" />
+                <span className="show-card-index">0{i + 1}</span>
+              </div>
+              <div className="show-card-body">
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+              </div>
+            </article>
+          ))}
+          </div>
         </div>
       </div>
     </section>

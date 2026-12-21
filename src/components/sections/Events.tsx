@@ -13,7 +13,7 @@ export function Events() {
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
   const handleMove = (e: React.MouseEvent) => {
-    const w = 320;
+    const w = 300;
     const h = 400;
     const x = Math.min(e.clientX + 28, window.innerWidth - w - 20);
     const y = Math.max(16, Math.min(e.clientY - h / 2, window.innerHeight - h - 20));
