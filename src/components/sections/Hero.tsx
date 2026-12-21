@@ -48,7 +48,7 @@ export function Hero() {
           </h1>
 
           <motion.p className="hero-sub" {...anim(0.66)}>
-            Караоке. Шоу-клуб. Театр. Лаунж-бар. <em>Твой вечер становится историей.</em>
+            <em>Твой вечер становится историей.</em>
           </motion.p>
 
           <motion.div className="hero-ctas" {...anim(0.78)}>
