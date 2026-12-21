@@ -146,29 +146,7 @@
       }
     </script>
 
-    <style>
-      html { background: #0A0A0A; }
-      body { margin: 0; background: #0A0A0A; color: #fff; }
-      #boot {
-        position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
-        background: radial-gradient(ellipse at 50% 35%, #1E2022 0%, #0A0A0A 62%);
-        transition: opacity .6s ease, visibility .6s ease;
-      }
-      #boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
-      #boot .b-inner { text-align: center; }
-      #boot .b-mark { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 8vw, 76px); letter-spacing: .06em; color: #fff; }
-      #boot .b-mark img { display: block; width: clamp(140px, 22vw, 220px); height: auto; object-fit: contain; }
-      #boot .b-mark span { color: #D9D9D9; }
-      #boot .b-sub { margin-top: 14px; font: 500 clamp(8px, 2.4vw, 11px)/1.5 Arial, sans-serif; letter-spacing: .16em; color: #D9D9D9; text-transform: uppercase; }
-      #boot .b-line { width: 160px; height: 1px; margin: 22px auto 0; background: rgba(255,255,255,.14); overflow: hidden; }
-      #boot .b-line::after { content: ''; display: block; width: 40%; height: 100%; background: #D9D9D9; animation: bootslide 1.2s ease-in-out infinite; }
-      @keyframes bootslide { 0% { transform: translateX(-110%); } 100% { transform: translateX(360%); } }
-      #boot .b-error { max-width: min(620px, calc(100vw - 48px)); padding: 0 24px; }
-      #boot .b-error h1 { margin: 18px 0 16px; font: 500 clamp(20px, 3vw, 30px)/1.2 Georgia, 'Times New Roman', serif; color: #fff; }
-      #boot .b-error p { margin: 8px 0; font: 400 14px/1.7 Arial, sans-serif; color: rgba(255,255,255,.72); }
-      #boot .b-error code { display: inline-block; margin-top: 4px; padding: 6px 10px; border: 1px solid rgba(140, 142, 145, .35); background: rgba(0,0,0,.3); color: #E8ECEF; font: 600 13px/1.4 Consolas, monospace; }
-      #boot .b-error .b-line { display: none; }
-    </style>
+    <link rel="stylesheet" href="/boot.css" />
   </head>
   <body>
     <div id="root"></div>

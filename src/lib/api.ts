@@ -181,13 +181,31 @@ export const api = {
   adminTestTelegram: (token: string) => request<{ ok: true; message: string }>('/api/admin/settings/telegram-test', { method: 'POST' }, token),
 
   adminUploads: (token: string) =>
-    request<{ uploads: AdminUpload[]; storage: 'disk' | 'memory'; uploadEnabled: boolean }>('/api/admin/uploads', {}, token),
-  adminUploadFile: (token: string, file: File) =>
-    request<{ ok: true; url: string; type: 'photo' | 'video'; name: string; size: number }>(
-      '/api/admin/upload',
-      { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } },
+    request<{ uploads: AdminUpload[]; storage: 'disk' | 'memory' | 'supabase'; uploadEnabled: boolean }>('/api/admin/uploads', {}, token),
+  adminUploadSigned: (token: string, payload: { contentType: string; size: number }) =>
+    request<{ ok: true; uploadUrl: string; publicUrl: string; name: string; size: number; type: 'photo' | 'video' }>(
+      '/api/admin/upload/sign',
+      { method: 'POST', body: JSON.stringify(payload) },
       token,
     ),
+  adminUploadFile: async (token: string, file: File) => {
+    const contentType = file.type || 'application/octet-stream';
+    try {
+      // Supabase: браузер загружает файл сразу в Storage, без лимита тела Vercel.
+      const sign = await api.adminUploadSigned(token, { contentType, size: file.size });
+      const res = await fetch(sign.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file });
+      if (!res.ok) throw new ApiError(`Не удалось загрузить файл в хранилище (${res.status})`, res.status);
+      return { ok: true as const, url: sign.publicUrl, type: sign.type, name: sign.name, size: file.size };
+    } catch (err) {
+      // Локальный Node/VPS-режим не поддерживает подпись — отправляем файл на API как раньше.
+      if (!(err instanceof ApiError) || err.status !== 501) throw err;
+      return request<{ ok: true; url: string; type: 'photo' | 'video'; name: string; size: number }>(
+        '/api/admin/upload',
+        { method: 'POST', body: file, headers: { 'Content-Type': contentType } },
+        token,
+      );
+    }
+  },
   adminDeleteUpload: (token: string, name: string) =>
     request<{ ok: true }>(`/api/admin/upload/${encodeURIComponent(name)}`, { method: 'DELETE' }, token),
 };

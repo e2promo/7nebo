@@ -36,7 +36,35 @@ git push -u origin main
    - `DATA_DIR=/var/lib/7nebo-data` — каталог на постоянном диске.
 4. `npm run build`
 5. Запустите `npm start` (например, через systemd) и откройте `http://<сервер>:3000/admin`.
-6. Настройте reverse proxy (Nginx) на порт 3000. Каталог `DATA_DIR` должен быть доступен на запись пользователю сервиса.
+6. Создайте каталог данных и дайте сервису право записи:
+   ```bash
+   mkdir -p /var/lib/7nebo-data
+   chown -R www-data:www-data /var/lib/7nebo-data
+   ```
+   Если Node запускается не от `www-data`, укажите соответствующего пользователя.
+7. Настройте reverse proxy (Nginx) на порт 3000. Обязательно увеличьте лимит размера запроса — иначе загрузка видео будет обрываться:
+
+```nginx
+server {
+    listen 80;
+    server_name example.com;
+
+    client_max_body_size 210m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+После проверки подключите HTTPS (например, `certbot --nginx`).
 
 Пример systemd- сервиса:
 
@@ -47,6 +75,7 @@ After=network.target
 
 [Service]
 Type=simple
+User=www-data
 WorkingDirectory=/srv/7nebo
 ExecStart=/usr/bin/node server/index.js
 Restart=always

@@ -13,13 +13,23 @@ const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 // поэтому данные живут в памяти процесса (для постоянства нужен внешний DB).
 const SERVERLESS = Boolean(process.env.VERCEL || process.env.SERVERLESS);
 
+// Supabase: тот же ключ используется и для таблицы CMS, и для Storage.
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_TABLE = process.env.SUPABASE_CMS_TABLE || 'cms_state';
+const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'club-media';
+const REMOTE_DB = Boolean(SUPABASE_URL && SUPABASE_KEY);
+// Загрузка доступна на постоянном диске либо через Supabase Storage.
+const UPLOADS_ENABLED = !SERVERLESS || REMOTE_DB;
+
+let cache = null;
+let remoteReady = false;
+
 function ensureUploadsDir() {
   if (SERVERLESS) return false;
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   return true;
 }
-
-let cache = null;
 
 function ensureDir() {
   if (SERVERLESS || fs.existsSync(DATA_DIR)) return;
@@ -39,9 +49,58 @@ function mergeWithSeed(data) {
   };
 }
 
+function remoteHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_KEY,
+    Authorization: `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    ...extra,
+  };
+}
+
+async function remoteFetch(pathname, options = {}) {
+  const url = `${SUPABASE_URL}${pathname}`;
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch (err) {
+    throw new Error(`Не удалось обратиться к Supabase: ${err.message}`);
+  }
+  if (!res.ok) {
+    const body = (await res.text()).slice(0, 300);
+    throw new Error(`Supabase вернул ${res.status}: ${body}`);
+  }
+  return res;
+}
+
+/** Читает актуальное состояние CMS из Supabase. */
+async function readRemote() {
+  const res = await remoteFetch(`/rest/v1/${SUPABASE_TABLE}?id=eq.main&select=data`, { headers: remoteHeaders() });
+  const rows = await res.json();
+  cache = Array.isArray(rows) && rows[0]?.data ? mergeWithSeed(rows[0].data) : createSeed();
+  remoteReady = true;
+  return { cache, exists: Array.isArray(rows) && rows.length > 0 };
+}
+
+/** Вызывается один раз при старте: загружает CMS и создаёт строку, если её ещё нет. */
+export async function initRemoteDb() {
+  if (!REMOTE_DB || cache) return;
+  const { exists } = await readRemote();
+  if (!exists) await pushRemote();
+}
+
+async function pushRemote() {
+  if (!REMOTE_DB || !cache || !remoteReady) return;
+  await remoteFetch(`/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+    method: 'POST',
+    headers: remoteHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify({ id: 'main', data: cache, updated_at: new Date().toISOString() }),
+  });
+}
+
 export function loadDb() {
   if (cache) return cache;
-  if (SERVERLESS) {
+  if (SERVERLESS || REMOTE_DB) {
     cache = createSeed();
     return cache;
   }
@@ -68,18 +127,90 @@ export function loadDb() {
 }
 
 export function persist() {
-  if (!cache || SERVERLESS) return;
+  if (!cache || SERVERLESS || REMOTE_DB) return;
   ensureDir();
   const tmp = `${DB_FILE}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2), 'utf8');
   fs.renameSync(tmp, DB_FILE);
 }
 
-export function mutate(fn) {
-  const db = loadDb();
+export async function mutate(fn) {
+  // В serverless несколько инстансов могут работать одновременно:
+  // перед записью берём свежее состояние, чтобы не перезаписать чужие изменения.
+  const db = REMOTE_DB ? (await readRemote()).cache : loadDb();
   const result = fn(db);
-  persist();
+  if (REMOTE_DB) await pushRemote();
+  else persist();
   return result;
 }
 
-export { DB_FILE, DATA_DIR, UPLOADS_DIR, ensureUploadsDir, SERVERLESS };
+// ---------- Supabase Storage ----------
+export async function storagePut(name, buffer, contentType) {
+  const res = await remoteFetch(`/storage/v1/object/${SUPABASE_BUCKET}/${encodeURIComponent(name)}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': contentType,
+      'x-upsert': 'false',
+    },
+    body: buffer,
+  });
+  await res.text();
+  return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${name}`;
+}
+
+export async function storageList() {
+  const res = await remoteFetch(`/storage/v1/object/list/${SUPABASE_BUCKET}`, {
+    method: 'POST',
+    headers: remoteHeaders(),
+    body: JSON.stringify({ prefix: '', limit: 200, sortBy: { column: 'name', order: 'desc' } }),
+  });
+  const rows = await res.json();
+  return (Array.isArray(rows) ? rows : [])
+    .filter((row) => row?.name && /^media-[a-z0-9.-]+$/i.test(row.name))
+    .map((row) => ({
+      name: row.name,
+      url: `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${row.name}`,
+      type: /\.(mp4|webm|mov)$/i.test(row.name) ? 'video' : 'photo',
+      size: Number(row.metadata?.size || 0),
+      createdAt: row.created_at || row.updated_at || new Date().toISOString(),
+    }));
+}
+
+/**
+ * Готовит одноразовую ссылку для прямой загрузки файла в Supabase Storage.
+ * Файл идёт из браузера сразу в Supabase, минуя лимит тела Vercel (4,5 МБ).
+ */
+export async function storageSignedUrl(name) {
+  const res = await remoteFetch(`/storage/v1/object/upload/sign/${SUPABASE_BUCKET}/${encodeURIComponent(name)}`, {
+    method: 'POST',
+    headers: remoteHeaders(),
+    body: JSON.stringify({}),
+  });
+  const data = await res.json();
+  if (!data?.url) throw new Error('Supabase не вернул ссылку для загрузки');
+  return {
+    uploadUrl: `${SUPABASE_URL}${data.url}`,
+    publicUrl: `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${name}`,
+  };
+}
+
+export async function storageDelete(name) {
+  await remoteFetch(`/storage/v1/object/${SUPABASE_BUCKET}/${encodeURIComponent(name)}`, {
+    method: 'DELETE',
+    headers: remoteHeaders(),
+  });
+}
+
+export {
+  DB_FILE,
+  DATA_DIR,
+  UPLOADS_DIR,
+  ensureUploadsDir,
+  SERVERLESS,
+  REMOTE_DB,
+  UPLOADS_ENABLED,
+  SUPABASE_URL,
+  SUPABASE_BUCKET,
+};

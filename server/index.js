@@ -4,7 +4,20 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadDb, mutate, UPLOADS_DIR, ensureUploadsDir, SERVERLESS } from './db.js';
+import {
+  loadDb,
+  mutate,
+  initRemoteDb,
+  UPLOADS_DIR,
+  ensureUploadsDir,
+  SERVERLESS,
+  REMOTE_DB,
+  UPLOADS_ENABLED,
+  storagePut,
+  storageList,
+  storageSignedUrl,
+  storageDelete,
+} from './db.js';
 import { notifyBooking, sendTestMessage, resolveTelegramConfig, FORMAT_LABELS, ZONE_LABELS } from './telegram.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -201,7 +214,7 @@ app.post('/api/bookings', bookingLimiter, asyncH(async (req, res) => {
   const tg = await notifyBooking(booking, db.settings);
   booking.telegram = tg;
 
-  mutate((d) => {
+  await mutate((d) => {
     d.bookings.unshift(booking);
   });
 
@@ -275,7 +288,7 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     gallery: db.gallery.length,
     telegramConfigured: tg.configured,
     usingDefaultPassword: ADMIN_PASSWORD === '7nebo-admin',
-    uploadsEnabled: !SERVERLESS,
+    uploadsEnabled: UPLOADS_ENABLED,
     recentBookings: db.bookings.slice(0, 6),
   });
 });
@@ -287,13 +300,13 @@ app.get('/api/admin/bookings', requireAdmin, (req, res) => {
   res.json({ bookings: list });
 });
 
-app.patch('/api/admin/bookings/:id', requireAdmin, (req, res) => {
+app.patch('/api/admin/bookings/:id', requireAdmin, asyncH(async (req, res) => {
   const status = str(req.body?.status, 20);
   const allowed = ['pending', 'confirmed', 'declined', 'cancelled'];
   if (!allowed.includes(status)) return res.status(422).json({ error: 'Недопустимый статус.' });
   const adminNote = str(req.body?.adminNote, 500);
   let updated = null;
-  mutate((db) => {
+  await mutate((db) => {
     const b = db.bookings.find((x) => x.id === req.params.id);
     if (!b) return;
     b.status = status;
@@ -303,11 +316,11 @@ app.patch('/api/admin/bookings/:id', requireAdmin, (req, res) => {
   });
   if (!updated) return res.status(404).json({ error: 'Заявка не найдена.' });
   res.json({ ok: true, booking: updated });
-});
+}));
 
-app.delete('/api/admin/bookings/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/bookings/:id', requireAdmin, asyncH(async (req, res) => {
   let removed = false;
-  mutate((db) => {
+  await mutate((db) => {
     const idx = db.bookings.findIndex((x) => x.id === req.params.id);
     if (idx >= 0) {
       db.bookings.splice(idx, 1);
@@ -316,7 +329,7 @@ app.delete('/api/admin/bookings/:id', requireAdmin, (req, res) => {
   });
   if (!removed) return res.status(404).json({ error: 'Заявка не найдена.' });
   res.json({ ok: true });
-});
+}));
 
 // ----- events -----
 const EVENT_CATEGORIES = ['lounge', 'show', 'weekend', 'private', 'event'];
@@ -356,18 +369,18 @@ app.get('/api/admin/events', requireAdmin, (_req, res) => {
   res.json({ events: [...db.events].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) });
 });
 
-app.post('/api/admin/events', requireAdmin, (req, res) => {
+app.post('/api/admin/events', requireAdmin, asyncH(async (req, res) => {
   const { errors, data } = cleanEvent(req.body || {});
   if (Object.keys(errors).length) return res.status(422).json({ error: 'Проверьте поля события.', fields: errors });
   const event = { id: uid('evt'), ...data, createdAt: nowIso() };
-  mutate((db) => db.events.push(event));
+  await mutate((db) => db.events.push(event));
   res.status(201).json({ ok: true, event });
-});
+}));
 
-app.patch('/api/admin/events/:id', requireAdmin, (req, res) => {
+app.patch('/api/admin/events/:id', requireAdmin, asyncH(async (req, res) => {
   let updated = null;
   let errors = null;
-  mutate((db) => {
+  await mutate((db) => {
     const e = db.events.find((x) => x.id === req.params.id);
     if (!e) return;
     const result = cleanEvent(req.body || {}, e);
@@ -381,11 +394,11 @@ app.patch('/api/admin/events/:id', requireAdmin, (req, res) => {
   if (errors) return res.status(422).json({ error: 'Проверьте поля события.', fields: errors });
   if (!updated) return res.status(404).json({ error: 'Событие не найдено.' });
   res.json({ ok: true, event: updated });
-});
+}));
 
-app.delete('/api/admin/events/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/events/:id', requireAdmin, asyncH(async (req, res) => {
   let removed = false;
-  mutate((db) => {
+  await mutate((db) => {
     const idx = db.events.findIndex((x) => x.id === req.params.id);
     if (idx >= 0) {
       db.events.splice(idx, 1);
@@ -394,7 +407,7 @@ app.delete('/api/admin/events/:id', requireAdmin, (req, res) => {
   });
   if (!removed) return res.status(404).json({ error: 'Событие не найдено.' });
   res.json({ ok: true });
-});
+}));
 
 // ----- menu -----
 const MENU_CATEGORIES = ['kitchen', 'bar', 'hookah'];
@@ -417,18 +430,18 @@ app.get('/api/admin/menu', requireAdmin, (_req, res) => {
   res.json({ menu: [...db.menu].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) });
 });
 
-app.post('/api/admin/menu', requireAdmin, (req, res) => {
+app.post('/api/admin/menu', requireAdmin, asyncH(async (req, res) => {
   const { errors, data } = cleanMenu(req.body || {});
   if (Object.keys(errors).length) return res.status(422).json({ error: 'Проверьте поля позиции.', fields: errors });
   const item = { id: uid('menu'), ...data, createdAt: nowIso() };
-  mutate((db) => db.menu.push(item));
+  await mutate((db) => db.menu.push(item));
   res.status(201).json({ ok: true, item });
-});
+}));
 
-app.patch('/api/admin/menu/:id', requireAdmin, (req, res) => {
+app.patch('/api/admin/menu/:id', requireAdmin, asyncH(async (req, res) => {
   let updated = null;
   let errors = null;
-  mutate((db) => {
+  await mutate((db) => {
     const item = db.menu.find((x) => x.id === req.params.id);
     if (!item) return;
     const result = cleanMenu(req.body || {}, item);
@@ -442,11 +455,11 @@ app.patch('/api/admin/menu/:id', requireAdmin, (req, res) => {
   if (errors) return res.status(422).json({ error: 'Проверьте поля позиции.', fields: errors });
   if (!updated) return res.status(404).json({ error: 'Позиция не найдена.' });
   res.json({ ok: true, item: updated });
-});
+}));
 
-app.delete('/api/admin/menu/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/menu/:id', requireAdmin, asyncH(async (req, res) => {
   let removed = false;
-  mutate((db) => {
+  await mutate((db) => {
     const idx = db.menu.findIndex((x) => x.id === req.params.id);
     if (idx >= 0) {
       db.menu.splice(idx, 1);
@@ -455,7 +468,7 @@ app.delete('/api/admin/menu/:id', requireAdmin, (req, res) => {
   });
   if (!removed) return res.status(404).json({ error: 'Позиция не найдена.' });
   res.json({ ok: true });
-});
+}));
 
 // ----- gallery -----
 const GALLERY_CATEGORIES = ['interior', 'show', 'artists', 'bar'];
@@ -482,18 +495,18 @@ app.get('/api/admin/gallery', requireAdmin, (_req, res) => {
   res.json({ gallery: [...db.gallery].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) });
 });
 
-app.post('/api/admin/gallery', requireAdmin, (req, res) => {
+app.post('/api/admin/gallery', requireAdmin, asyncH(async (req, res) => {
   const { errors, data } = cleanGallery(req.body || {});
   if (Object.keys(errors).length) return res.status(422).json({ error: 'Проверьте поля медиа.', fields: errors });
   const item = { id: uid('gal'), ...data, createdAt: nowIso() };
-  mutate((db) => db.gallery.push(item));
+  await mutate((db) => db.gallery.push(item));
   res.status(201).json({ ok: true, item });
-});
+}));
 
-app.patch('/api/admin/gallery/:id', requireAdmin, (req, res) => {
+app.patch('/api/admin/gallery/:id', requireAdmin, asyncH(async (req, res) => {
   let updated = null;
   let errors = null;
-  mutate((db) => {
+  await mutate((db) => {
     const item = db.gallery.find((x) => x.id === req.params.id);
     if (!item) return;
     const result = cleanGallery(req.body || {}, item);
@@ -507,11 +520,11 @@ app.patch('/api/admin/gallery/:id', requireAdmin, (req, res) => {
   if (errors) return res.status(422).json({ error: 'Проверьте поля медиа.', fields: errors });
   if (!updated) return res.status(404).json({ error: 'Элемент галереи не найден.' });
   res.json({ ok: true, item: updated });
-});
+}));
 
-app.delete('/api/admin/gallery/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/gallery/:id', requireAdmin, asyncH(async (req, res) => {
   let removed = false;
-  mutate((db) => {
+  await mutate((db) => {
     const idx = db.gallery.findIndex((x) => x.id === req.params.id);
     if (idx >= 0) {
       db.gallery.splice(idx, 1);
@@ -520,7 +533,7 @@ app.delete('/api/admin/gallery/:id', requireAdmin, (req, res) => {
   });
   if (!removed) return res.status(404).json({ error: 'Элемент галереи не найден.' });
   res.json({ ok: true });
-});
+}));
 
 // ----- settings -----
 function maskToken(token) {
@@ -543,10 +556,10 @@ app.get('/api/admin/settings', requireAdmin, (_req, res) => {
   });
 });
 
-app.patch('/api/admin/settings', requireAdmin, (req, res) => {
+app.patch('/api/admin/settings', requireAdmin, asyncH(async (req, res) => {
   const body = req.body || {};
   let updated = null;
-  mutate((db) => {
+  await mutate((db) => {
     if (body.telegram && typeof body.telegram === 'object') {
       if (body.telegram.clearToken === true) db.settings.telegram.botToken = '';
       else if (typeof body.telegram.botToken === 'string' && body.telegram.botToken.trim()) {
@@ -561,7 +574,7 @@ app.patch('/api/admin/settings', requireAdmin, (req, res) => {
     updated = db.settings;
   });
   res.json({ ok: true, settings: { analytics: updated.analytics, telegramConfigured: resolveTelegramConfig(updated).configured } });
-});
+}));
 
 app.post('/api/admin/settings/telegram-test', requireAdmin, asyncH(async (_req, res) => {
   const db = loadDb();
@@ -571,8 +584,8 @@ app.post('/api/admin/settings/telegram-test', requireAdmin, asyncH(async (_req, 
 }));
 
 // ----- media upload (фото и видео для галереи и афиши) -----
-// Файлы пишутся в DATA_DIR/uploads и отдаются по относительному URL /uploads/...,
-// поэтому ссылки работают на любом домене и хостинге с постоянным диском.
+// Локально файлы пишутся в DATA_DIR/uploads, на serverless — в Supabase Storage.
+// В обоих случаях в CMS сохраняется полная ссылка, работающая на любом домене.
 const UPLOAD_EXT = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -608,8 +621,12 @@ function matchesUploadSignature(type, buf) {
 }
 
 // Список уже загруженных файлов — используется в выпадающих списках CMS.
-app.get('/api/admin/uploads', requireAdmin, (_req, res) => {
-  if (SERVERLESS) return res.json({ uploads: [], storage: 'memory', uploadEnabled: false });
+app.get('/api/admin/uploads', requireAdmin, asyncH(async (_req, res) => {
+  if (REMOTE_DB) {
+    const uploads = await storageList();
+    return res.json({ uploads, storage: 'supabase', uploadEnabled: true });
+  }
+  if (!UPLOADS_ENABLED) return res.json({ uploads: [], storage: 'memory', uploadEnabled: false });
   ensureUploadsDir();
   const uploads = fs.readdirSync(UPLOADS_DIR)
     .filter((name) => /^media-[a-z0-9.-]+$/i.test(name))
@@ -631,11 +648,30 @@ app.get('/api/admin/uploads', requireAdmin, (_req, res) => {
     .filter(Boolean)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   res.json({ uploads, storage: 'disk', uploadEnabled: true });
-});
+}));
+
+// Прямая загрузка в Supabase Storage: файл идёт из браузера, минуя лимит запроса Vercel.
+app.post('/api/admin/upload/sign', requireAdmin, asyncH(async (req, res) => {
+  if (!REMOTE_DB) return res.status(501).json({ error: 'Прямая загрузка доступна только при настроенном Supabase Storage.' });
+  const type = String(req.body?.contentType || '').split(';')[0].trim().toLowerCase();
+  const ext = UPLOAD_EXT[type];
+  if (!ext) {
+    return res.status(415).json({ error: 'Неподдерживаемый тип файла. Разрешены JPG, PNG, WebP, GIF, AVIF, MP4, WebM, MOV.' });
+  }
+  const size = Number(req.body?.size || 0);
+  if (!Number.isFinite(size) || size <= 0) return res.status(422).json({ error: 'Не указан размер файла.' });
+  const isVideo = type.startsWith('video/');
+  const max = isVideo ? UPLOAD_VIDEO_MAX : UPLOAD_IMAGE_MAX;
+  if (size > max) return res.status(413).json({ error: `Файл слишком большой. Максимум: ${Math.round(max / 1024 / 1024)} МБ.` });
+
+  const name = `media-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+  const { uploadUrl, publicUrl } = await storageSignedUrl(name);
+  res.json({ ok: true, uploadUrl, publicUrl, name, size, type: isVideo ? 'video' : 'photo' });
+}));
 
 app.post('/api/admin/upload', requireAdmin, asyncH(async (req, res) => {
-  if (SERVERLESS) {
-    return res.status(503).json({ error: 'Загрузка файлов недоступна на serverless-хостинге: файловая система доступна только для чтения. Разместите API на Node/VPS с постоянным диском или укажите внешнюю ссылку на файл.' });
+  if (!UPLOADS_ENABLED) {
+    return res.status(503).json({ error: 'Загрузка файлов недоступна: нужен постоянный диск или настроенный Supabase Storage.' });
   }
   const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
   const ext = UPLOAD_EXT[type];
@@ -666,21 +702,31 @@ app.post('/api/admin/upload', requireAdmin, asyncH(async (req, res) => {
     return res.status(415).json({ error: 'Содержимое файла не соответствует объявленному типу. Поддерживаются JPG, PNG, WebP, GIF, AVIF, MP4, WebM и MOV.' });
   }
 
-  ensureUploadsDir();
   const name = `media-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-  fs.writeFileSync(path.join(UPLOADS_DIR, name), buffer);
-  res.status(201).json({ ok: true, url: `/uploads/${name}`, type: isVideo ? 'video' : 'photo', name, size });
+  let url;
+  if (REMOTE_DB) {
+    url = await storagePut(name, buffer, type);
+  } else {
+    ensureUploadsDir();
+    fs.writeFileSync(path.join(UPLOADS_DIR, name), buffer);
+    url = `/uploads/${name}`;
+  }
+  res.status(201).json({ ok: true, url, type: isVideo ? 'video' : 'photo', name, size });
 }));
 
-app.delete('/api/admin/upload/:name', requireAdmin, (req, res) => {
-  if (SERVERLESS) return res.status(503).json({ error: 'Удаление файлов недоступно на serverless-хостинге.' });
+app.delete('/api/admin/upload/:name', requireAdmin, asyncH(async (req, res) => {
+  if (!UPLOADS_ENABLED) return res.status(503).json({ error: 'Удаление файлов недоступно без постоянного диска или Supabase Storage.' });
   const name = String(req.params.name || '');
   if (!/^media-[a-z0-9.-]+$/i.test(name)) return res.status(422).json({ error: 'Некорректное имя файла.' });
-  const file = path.join(UPLOADS_DIR, name);
-  if (!file.startsWith(UPLOADS_DIR + path.sep)) return res.status(422).json({ error: 'Некорректное имя файла.' });
-  if (fs.existsSync(file)) fs.unlinkSync(file);
+  if (REMOTE_DB) {
+    await storageDelete(name);
+  } else {
+    const file = path.join(UPLOADS_DIR, name);
+    if (!file.startsWith(UPLOADS_DIR + path.sep)) return res.status(422).json({ error: 'Некорректное имя файла.' });
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+  }
   res.json({ ok: true });
-});
+}));
 
 // раздача загруженных файлов (работает и в dev, и в prod)
 app.use('/uploads', express.static(UPLOADS_DIR, {
@@ -758,6 +804,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Внутренняя ошибка сервера. Попробуйте ещё раз.' });
 });
 
+await initRemoteDb();
 loadDb();
 
 export { app };

@@ -1357,7 +1357,7 @@ function GalleryTab({ gallery, setGallery, run, refreshOverview, uploads, onUplo
 
       {!uploadsEnabled && (
         <div className="admin-alert admin-alert--warn">
-          <ShieldAlert size={17} /> Загрузка файлов недоступна на serverless-хостинге: файловая система доступна только для чтения. Разместите API на Node/VPS с постоянным диском или используйте внешние ссылки на файлы.
+          <ShieldAlert size={17} /> Загрузка файлов недоступна: на serverless-хостинге нужна внешняя файловая система. Добавьте переменные SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY в окружение Vercel либо разместите API на Node/VPS с постоянным диском.
         </div>
       )}
 
@@ -1643,7 +1643,7 @@ function SettingsTab({ settings, setSettings, run, showToast, handleError, refre
           <li>Заявка с сайта сохраняется со статусом «Ожидает подтверждения». Бронирование считается подтверждённым только после того, как администратор нажмёт «Подтвердить».</li>
           <li>Гость может проверить статус по номеру заявки и контакту в форме бронирования — комментарий администратора тоже отображается.</li>
           <li>Афиша, меню и галерея обновляются на сайте сразу после сохранения. Черновики скрыты от посетителей.</li>
-          <li>Фото и видео загружаются прямо из форм афиши и галереи: файлы хранятся в <code>DATA_DIR/uploads</code> и отдаются по адресу <code>/uploads/…</code>, который работает на любом домене.</li>
+          <li>Фото и видео загружаются прямо из форм афиши и галереи. На Node/VPS файлы хранятся в <code>DATA_DIR/uploads</code> и отдаются по адресу <code>/uploads/…</code>; на Vercel с настроенным Supabase — в bucket Storage по публичной ссылке.</li>
           <li>Пароль администратора и секрет сессий задаются в <code>.env</code> (<code>ADMIN_PASSWORD</code>, <code>SESSION_SECRET</code>). После изменения перезапустите сервер.</li>
         </ul>
       </div>
