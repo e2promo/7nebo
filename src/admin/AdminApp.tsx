@@ -222,7 +222,7 @@ function LoginScreen({ onLogin, message }: { onLogin: (token: string) => void; m
       <div className="admin-login-glow" aria-hidden="true" />
       <form className="admin-login-card" onSubmit={submit}>
         <div className="admin-login-brand">
-          <img className="admin-logo-wordmark" src="/images/logo-wordmark.webp" alt="7 НЕБО" />
+          <img className="admin-logo-wordmark" src="/images/logo-wordmark-silver.webp" alt="7 НЕБО" />
         </div>
         <span className="admin-login-sub">CMS · Панель управления</span>
         <h1>Вход для администратора</h1>
@@ -499,7 +499,7 @@ export default function AdminApp() {
   if (checking) {
     return (
       <div className="admin-boot">
-        <span className="admin-boot-brand"><img className="admin-logo-wordmark" src="/images/logo-wordmark.webp" alt="7 НЕБО" /></span>
+        <span className="admin-boot-brand"><img className="admin-logo-wordmark" src="/images/logo-wordmark-silver.webp" alt="7 НЕБО" /></span>
         <p>
           <Loader2 size={16} className="spin" /> Проверяем доступ…
         </p>
@@ -515,7 +515,7 @@ export default function AdminApp() {
     <div className="admin">
       <aside className="admin-side">
         <a href="/" className="admin-brand" target="_blank" rel="noreferrer">
-          <img className="admin-logo-wordmark" src="/images/logo-wordmark.webp" alt="7 НЕБО" /> <small>CMS</small>
+          <img className="admin-logo-wordmark" src="/images/logo-wordmark-silver.webp" alt="7 НЕБО" /> <small>CMS</small>
         </a>
         <nav className="admin-nav" aria-label="Разделы панели управления">
           {TABS.map((t) => {

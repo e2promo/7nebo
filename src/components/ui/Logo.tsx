@@ -4,8 +4,8 @@ interface LogoProps {
   monochrome?: boolean;
 }
 
-const LOGO_WORDMARK = '/images/logo-wordmark.webp';
-const LOGO_MARK = '/images/logo-wing.webp';
+const LOGO_WORDMARK = '/images/logo-wordmark-silver.webp';
+const LOGO_MARK = '/images/logo-wing-silver.webp';
 
 /** Логотип 7 НЕБО: горизонтальный серебряный словесный знак «7 НЕБО» с крылом. */
 export function Logo({ className = '', title = '7 НЕБО', monochrome = false }: LogoProps) {

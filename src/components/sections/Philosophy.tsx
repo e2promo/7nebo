@@ -62,7 +62,7 @@ export function Philosophy() {
                 </textPath>
               </text>
             </svg>
-            <img className="philosophy-seal-mark" src="/images/logo-wing.webp" alt="" aria-hidden="true" />
+            <img className="philosophy-seal-mark" src="/images/logo-wing-silver.webp" alt="" aria-hidden="true" />
           </div>
         </Reveal>
 
