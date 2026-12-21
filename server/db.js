@@ -24,6 +24,7 @@ const UPLOADS_ENABLED = !SERVERLESS || REMOTE_DB;
 
 let cache = null;
 let remoteReady = false;
+let lastRemoteError = null;
 
 function ensureUploadsDir() {
   if (SERVERLESS) return false;
@@ -64,12 +65,15 @@ async function remoteFetch(pathname, options = {}) {
   try {
     res = await fetch(url, options);
   } catch (err) {
+    lastRemoteError = `network: ${err.message}`;
     throw new Error(`Не удалось обратиться к Supabase: ${err.message}`);
   }
   if (!res.ok) {
     const body = (await res.text()).slice(0, 300);
+    lastRemoteError = `HTTP ${res.status}: ${body}`;
     throw new Error(`Supabase вернул ${res.status}: ${body}`);
   }
+  lastRemoteError = null;
   return res;
 }
 
@@ -210,6 +214,7 @@ export function remoteStatus() {
     ready: remoteReady,
     table: SUPABASE_TABLE,
     bucket: SUPABASE_BUCKET,
+    error: lastRemoteError,
   };
 }
 
