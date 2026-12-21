@@ -587,18 +587,54 @@
 .event-poster-frame {
   position: relative;
   display: block;
+  width: 100%;
   aspect-ratio: 3 / 4;
   border: 1px solid rgba(140, 142, 145, 0.2);
   background: #000;
   overflow: hidden;
   isolation: isolate;
+  text-align: left;
+  cursor: pointer;
   transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.5s var(--ease-out);
 }
 
-.event-poster:hover .event-poster-frame {
+.event-poster:hover .event-poster-frame,
+.event-poster-frame:focus-visible {
   border-color: rgba(216, 220, 224, 0.55);
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
   transform: translateY(-4px);
+}
+
+.event-poster-frame:focus-visible {
+  outline: 1px solid var(--silver-pale);
+  outline-offset: 3px;
+}
+
+.event-poster-expand {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(216, 220, 224, 0.35);
+  background: rgba(10, 10, 10, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--silver-pale);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.event-poster:hover .event-poster-expand,
+.event-poster-frame:focus-visible .event-poster-expand {
+  opacity: 1;
+  transform: translateY(0);
+  background: var(--silver-pale);
+  color: #111;
 }
 
 .event-poster-media {

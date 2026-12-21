@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Clock } from 'lucide-react';
+import { ArrowUpRight, Clock, Expand, X } from 'lucide-react';
 import { SHOW_CARDS, type BookingZone, type ShowEvent } from '../../data/content';
-import { formatDateRu } from '../../lib/hooks';
+import { formatDateRu, useLockBodyScroll } from '../../lib/hooks';
 import { track } from '../../lib/analytics';
 import { useBooking } from '../../context/BookingContext';
 import { Reveal } from '../ui/Reveal';
@@ -73,11 +74,99 @@ function EventMedia({ event }: { event: ShowEvent }) {
   );
 }
 
+/** Модальное окно афиши: по клику на постер показывает фото или видео события. */
+function EventLightbox({ event, onClose }: { event: ShowEvent | null; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useLockBodyScroll(Boolean(event));
+
+  useEffect(() => {
+    if (!event) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const t = window.setTimeout(() => closeRef.current?.focus(), 80);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener('keydown', onKey);
+      prevFocus?.focus?.();
+    };
+  }, [event, onClose]);
+
+  if (typeof document === 'undefined') return null;
+  const when = event ? (event.date ? formatDateRu(event.date) : event.dateLabel) : '';
+
+  return createPortal(
+    <AnimatePresence>
+      {event && (
+        <motion.div
+          className="lightbox event-lightbox"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={event.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <div className="lightbox-top">
+            <span className="event-lightbox-meta">
+              {when} <i>·</i> {event.time}
+            </span>
+            <button ref={closeRef} type="button" className="lightbox-close" onClick={onClose} aria-label="Закрыть окно">
+              <X size={22} />
+            </button>
+          </div>
+
+          <div className="lightbox-stage">
+            <motion.figure
+              key={event.id}
+              className="lightbox-figure event-lightbox-figure"
+              initial={{ opacity: 0, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+            >
+              {event.video ? (
+                <video
+                  key={event.id}
+                  className="lightbox-media event-lightbox-media"
+                  src={event.video}
+                  poster={event.image}
+                  controls
+                  autoPlay
+                  playsInline
+                />
+              ) : (
+                <img className="lightbox-media event-lightbox-media" src={event.image} alt={event.title} />
+              )}
+              <figcaption>
+                <span>{CATEGORY_LABELS[event.category] || 'Событие'}</span>
+                <p>{event.title}</p>
+              </figcaption>
+            </motion.figure>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
 export function ShowProgram({ events }: { events: ShowEvent[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const { openBooking } = useBooking();
   const [filter, setFilter] = useState('all');
+  const [preview, setPreview] = useState<ShowEvent | null>(null);
+  const closePreview = useCallback(() => setPreview(null), []);
 
   const list = useMemo(() => (events && events.length ? events : []), [events]);
   const filtered = useMemo(() => (filter === 'all' ? list : list.filter((e) => e.category === filter)), [list, filter]);
@@ -170,7 +259,15 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: reduced ? 0.15 : 0.45, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <div className="event-poster-frame">
+                      <button
+                        type="button"
+                        className="event-poster-frame"
+                        onClick={() => {
+                          track('event_preview_open', { id: ev.id, title: ev.title });
+                          setPreview(ev);
+                        }}
+                        aria-label={`Открыть ${ev.video ? 'видео' : 'фото'}: ${ev.title}`}
+                      >
                         <div className="event-poster-media">
                           <EventMedia event={ev} />
                         </div>
@@ -185,7 +282,10 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
                           </span>
                           <h4>{ev.title}</h4>
                         </div>
-                      </div>
+                        <span className="event-poster-expand" aria-hidden="true">
+                          <Expand size={16} />
+                        </span>
+                      </button>
                       <div className="event-poster-info">
                         <p>{ev.description}</p>
                         <button
@@ -243,6 +343,8 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
           </div>
         </div>
       </div>
+
+      <EventLightbox event={preview} onClose={closePreview} />
     </section>
   );
 }

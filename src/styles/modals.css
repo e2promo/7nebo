@@ -814,6 +814,45 @@
 .lightbox-nav--prev { left: 0; }
 .lightbox-nav--next { right: 0; }
 
+/* Лайтбокс афиши: одно событие — фото или видео. */
+.event-lightbox {
+  cursor: pointer;
+}
+
+.event-lightbox .lightbox-top,
+.event-lightbox .lightbox-stage {
+  cursor: default;
+}
+
+.event-lightbox-meta {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--silver-light);
+}
+
+.event-lightbox-meta i {
+  font-style: normal;
+  color: var(--silver-deep);
+  padding: 0 6px;
+}
+
+.event-lightbox-figure {
+  max-width: min(1100px, calc(100% - 24px));
+  cursor: default;
+}
+
+.event-lightbox-media {
+  max-height: calc(100dvh - 170px);
+}
+
+.event-lightbox-figure figcaption p {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
 .lightbox-thumbs {
   display: flex;
   justify-content: center;
