@@ -36,21 +36,18 @@ function zoneForEvent(ev: ShowEvent): BookingZone {
 /** Постер события: видео подгружается и играет только когда карточка в зоне видимости. */
 function EventMedia({ event }: { event: ShowEvent }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [active, setActive] = useState(false);
 
   useEffect(() => {
     if (!event.video) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setActive(true);
-      return;
-    }
     const node = ref.current;
     if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      void node.play().catch(() => undefined);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const visible = Boolean(entry?.isIntersecting);
-        setActive(visible);
-        if (visible) void node.play().catch(() => undefined);
+        if (entry?.isIntersecting) void node.play().catch(() => undefined);
         else node.pause();
       },
       { rootMargin: '120px' },
@@ -65,7 +62,7 @@ function EventMedia({ event }: { event: ShowEvent }) {
   return (
     <video
       ref={ref}
-      src={active ? event.video : undefined}
+      src={event.video}
       poster={event.image}
       muted
       loop
