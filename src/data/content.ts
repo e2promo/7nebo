@@ -65,6 +65,10 @@ export const BRAND = {
   tagline: 'Выше привычного. Ближе к желаниям.',
   city: 'Донецк',
   age: '18+',
+  phone: '+7 983 707-77-70',
+  phoneHref: 'tel:+79837077770',
+  instagram: '@7nebo_karaoke_show_club',
+  instagramUrl: 'https://www.instagram.com/7nebo_karaoke_show_club/',
 };
 
 export const NAV_LINKS = [

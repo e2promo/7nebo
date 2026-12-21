@@ -1,10 +1,20 @@
 import type { BookingFormat, BookingStatus, BookingZone, GalleryItem, MenuItem, ShowEvent, SiteContent } from '../data/content';
 
+function readableError(value: unknown): string {
+  if (typeof value === 'string' && value.trim()) return value;
+  if (value && typeof value === 'object') {
+    const obj = value as { message?: unknown; error?: unknown };
+    if (typeof obj.message === 'string' && obj.message.trim()) return obj.message;
+    if (typeof obj.error === 'string' && obj.error.trim()) return obj.error;
+  }
+  return 'Ошибка запроса. Попробуйте ещё раз.';
+}
+
 export class ApiError extends Error {
   status: number;
   fields?: Record<string, string>;
-  constructor(message: string, status = 0, fields?: Record<string, string>) {
-    super(message);
+  constructor(message: unknown, status = 0, fields?: Record<string, string>) {
+    super(readableError(message));
     this.name = 'ApiError';
     this.status = status;
     this.fields = fields;
@@ -31,8 +41,11 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
     }
   }
   if (!res.ok) {
-    const payload = (data || {}) as { error?: string; fields?: Record<string, string> };
-    throw new ApiError(payload.error || `Ошибка запроса (${res.status})`, res.status, payload.fields);
+    const payload = (data || {}) as { error?: unknown; fields?: Record<string, string> };
+    const message = readableError(payload.error) === 'Ошибка запроса. Попробуйте ещё раз.'
+      ? `Ошибка запроса (${res.status})`
+      : readableError(payload.error);
+    throw new ApiError(message, res.status, payload.fields);
   }
   return data as T;
 }

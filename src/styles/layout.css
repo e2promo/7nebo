@@ -453,6 +453,20 @@
   font-weight: 600;
 }
 
+.footer-phone {
+  color: var(--silver);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(216, 220, 224, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.footer-phone:hover,
+.footer-phone:focus-visible {
+  color: var(--cream);
+  border-color: var(--cream);
+}
+
 .footer-note {
   margin-top: 14px;
   padding-top: 14px;

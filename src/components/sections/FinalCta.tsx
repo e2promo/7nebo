@@ -1,4 +1,5 @@
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { BRAND } from '../../data/content';
 import { useBooking } from '../../context/BookingContext';
 import { track } from '../../lib/analytics';
 import { Reveal } from '../ui/Reveal';
@@ -43,7 +44,10 @@ export function FinalCta({ onOpenRules }: { onOpenRules: () => void }) {
           </button>
         </Reveal>
         <Reveal delay={0.32}>
-          <p className="final-cta-note">Заявка предварительная. Администратор проверит детали и свяжется с вами — бронь подтверждается только после проверки.</p>
+          <p className="final-cta-note">
+            Заявка предварительная. Администратор проверит детали и свяжется с вами — бронь подтверждается только после проверки. Или позвоните:{' '}
+            <a className="final-cta-phone" href={BRAND.phoneHref}>{BRAND.phone}</a>.
+          </p>
         </Reveal>
       </div>
     </section>

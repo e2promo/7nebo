@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Clock, Instagram, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { BRAND, PRIMARY_NAV_LINKS } from '../../data/content';
 import { useBooking } from '../../context/BookingContext';
 import { track } from '../../lib/analytics';
@@ -56,6 +56,18 @@ export function Footer({ onOpenRules }: { onOpenRules: () => void }) {
                 <MapPin size={15} />
                 <span>
                   <strong>Донецк</strong>, центр города · 400 м² · два этажа · приватные караоке-комнаты
+                </span>
+              </li>
+              <li>
+                <Phone size={15} />
+                <span>
+                  Телефон: <a className="footer-phone" href={BRAND.phoneHref}>{BRAND.phone}</a>
+                </span>
+              </li>
+              <li>
+                <Instagram size={15} />
+                <span>
+                  Instagram: <a className="footer-phone" href={BRAND.instagramUrl} target="_blank" rel="noopener noreferrer">{BRAND.instagram}</a>
                 </span>
               </li>
               <li>
