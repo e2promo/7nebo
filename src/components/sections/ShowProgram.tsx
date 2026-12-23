@@ -271,22 +271,19 @@ export function ShowProgram({ events }: { events: ShowEvent[] }) {
                         <div className="event-poster-media">
                           <EventMedia event={ev} />
                         </div>
-                        <div className="event-poster-shade" aria-hidden="true" />
-                        <div className="event-poster-top">
-                          <span className="event-poster-date">{when}</span>
-                          <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
-                        </div>
-                        <div className="event-poster-body">
-                          <span className="event-poster-time-bar">
-                            <Clock size={13} /> {ev.time}
-                          </span>
-                          <h4>{ev.title}</h4>
-                        </div>
                         <span className="event-poster-expand" aria-hidden="true">
                           <Expand size={16} />
                         </span>
                       </button>
                       <div className="event-poster-info">
+                        <div className="event-poster-meta">
+                          <span className="event-poster-date">{when}</span>
+                          <span className="event-poster-cat">{CATEGORY_LABELS[ev.category] || 'Событие'}</span>
+                        </div>
+                        <span className="event-poster-time-bar">
+                          <Clock size={13} /> {ev.time}
+                        </span>
+                        <h4>{ev.title}</h4>
                         <p>{ev.description}</p>
                         <button
                           type="button"

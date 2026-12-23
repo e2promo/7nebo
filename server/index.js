@@ -414,12 +414,13 @@ app.delete('/api/admin/events/:id', requireAdmin, asyncH(async (req, res) => {
 }));
 
 // ----- menu -----
-const MENU_CATEGORIES = ['kitchen', 'bar', 'hookah'];
+const MENU_CATEGORIES = ['kitchen', 'bar', 'crazy', 'hookah'];
 
 function cleanMenu(body, existing = {}) {
   const category = str(body.category ?? existing.category, 20);
   const name = str(body.name ?? existing.name, 120);
   const description = str(body.description ?? existing.description, 400);
+  const section = str(body.section ?? existing.section, 80);
   const price = str(body.price ?? existing.price, 40);
   const image = str(body.image ?? existing.image, 500);
   const isNew = body.isNew === undefined ? Boolean(existing.isNew ?? false) : Boolean(body.isNew);
@@ -430,7 +431,7 @@ function cleanMenu(body, existing = {}) {
   if (name.length < 2) errors.name = 'Укажите название позиции.';
   if (image && !/^(\/|https?:\/\/)/.test(image)) errors.image = 'Ссылка на фото должна начинаться с «/» или «http(s)://».';
   if (image && !/\.(jpe?g|png|webp|gif|avif)(\?.*)?$/i.test(image)) errors.image = 'Для фото нужна ссылка на JPG, PNG, WebP, GIF или AVIF.';
-  return { errors, data: { category, name, description, price, image, isNew, published, order } };
+  return { errors, data: { category, name, description, section, price, image, isNew, published, order } };
 }
 
 app.get('/api/admin/menu', requireAdmin, (_req, res) => {

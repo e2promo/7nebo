@@ -77,7 +77,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
 ];
 
 const CATEGORY_LABELS: Record<string, string> = { lounge: 'Лаунж', show: 'Шоу', weekend: 'Выходные', private: 'Приватно', event: 'Событие' };
-const MENU_CAT_LABELS: Record<string, string> = { kitchen: 'Кухня', bar: 'Бар', hookah: 'Кальянное меню' };
+const MENU_CAT_LABELS: Record<string, string> = { kitchen: 'Кухня', bar: 'Бар', crazy: 'Крейзи-меню', hookah: 'Кальянное меню' };
 const GALLERY_CAT_LABELS: Record<string, string> = { interior: 'Интерьер', show: 'Шоу', artists: 'Артисты', bar: 'Бар' };
 const STATUS_FLOW: BookingStatus[] = ['pending', 'confirmed', 'declined', 'cancelled'];
 
@@ -1081,6 +1081,7 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
 
 interface MenuFormState {
   category: MenuItem['category'];
+  section: string;
   name: string;
   description: string;
   price: string;
@@ -1090,7 +1091,7 @@ interface MenuFormState {
   published: boolean;
 }
 
-const EMPTY_MENU: MenuFormState = { category: 'kitchen', name: '', description: '', price: '', image: '', isNew: false, order: 10, published: true };
+const EMPTY_MENU: MenuFormState = { category: 'kitchen', section: '', name: '', description: '', price: '', image: '', isNew: false, order: 10, published: true };
 
 function MenuTab({
   menu,
@@ -1122,7 +1123,7 @@ function MenuTab({
     setOpen(true);
   };
   const openEdit = (item: AdminMenuItem) => {
-    setForm({ category: item.category, name: item.name, description: item.description || '', price: item.price || '', image: item.image || '', isNew: Boolean(item.isNew), order: item.order ?? 10, published: Boolean(item.published) });
+    setForm({ category: item.category, section: item.section || '', name: item.name, description: item.description || '', price: item.price || '', image: item.image || '', isNew: Boolean(item.isNew), order: item.order ?? 10, published: Boolean(item.published) });
     setEditing(item);
     setOpen(true);
   };
@@ -1131,7 +1132,7 @@ function MenuTab({
     e.preventDefault();
     if (saving) return;
     setSaving(true);
-    const payload = { category: form.category, name: form.name.trim(), description: form.description.trim(), price: form.price.trim(), image: form.image.trim(), isNew: form.isNew, order: Number(form.order) || 0, published: form.published };
+    const payload = { category: form.category, section: form.section.trim(), name: form.name.trim(), description: form.description.trim(), price: form.price.trim(), image: form.image.trim(), isNew: form.isNew, order: Number(form.order) || 0, published: form.published };
     try {
       await run(async () => {
         if (editing) {
@@ -1271,6 +1272,10 @@ function MenuTab({
                 <input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Например: 690 ₽" maxLength={40} />
               </label>
             </div>
+            <label className="admin-field">
+              <span>Подраздел</span>
+              <input value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })} placeholder="Например: Брускетты, Салаты, Супы" maxLength={80} />
+            </label>
             <label className="admin-field">
               <span>Название *</span>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Название позиции" required maxLength={120} />

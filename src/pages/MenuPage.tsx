@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Expand, UtensilsCrossed, X } from 'lucide-react';
 import { type MenuItem } from '../data/content';
 import { api } from '../lib/api';
 import { useLockBodyScroll } from '../lib/hooks';
@@ -14,10 +14,27 @@ import { RulesModal } from '../components/ui/RulesModal';
 import { Reveal } from '../components/ui/Reveal';
 
 const MENU_GROUPS: { id: MenuItem['category']; title: string; note: string }[] = [
+  { id: 'bar', title: 'Бар', note: 'Барная карта' },
   { id: 'kitchen', title: 'Кухня', note: 'Европейская и паназиатская' },
-  { id: 'bar', title: 'Бар', note: 'Авторские коктейли' },
+  { id: 'crazy', title: 'Крейзи-меню', note: 'После 22:00' },
   { id: 'hookah', title: 'Кальянное меню', note: 'До и после 22:00' },
 ];
+
+const SECTION_NOTES: Record<string, string> = {
+  'Стейк и гриль':
+    'Цена за 100 г. Минимальная порция — 200 г. Степени прожарки: Rare — обжаренный снаружи, красный внутри; Medium Rare — обжаренный снаружи, красно-розовый внутри; Medium — хорошо обжаренный снаружи, розовый внутри; Medium Well — сильно обжаренный снаружи, светло-розовый внутри.',
+};
+
+function groupMenuItems(items: MenuItem[], fallback: string) {
+  const groups = new Map<string, MenuItem[]>();
+  for (const item of items) {
+    const section = item.section?.trim() || item.description?.trim() || fallback;
+    const group = groups.get(section) || [];
+    group.push(item);
+    groups.set(section, group);
+  }
+  return [...groups.entries()].map(([title, groupItems]) => ({ title, items: groupItems }));
+}
 
 /** Лайтбокс фото блюда: открывается по клику на карточку и разворачивает снимок в полный размер. */
 function MenuPhotoLightbox({
@@ -125,6 +142,16 @@ function MenuPageInner({ onOpenRules }: { onOpenRules: () => void }) {
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set(['kitchen']));
+
+  const toggleGroup = (id: string) => {
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -180,7 +207,7 @@ function MenuPageInner({ onOpenRules }: { onOpenRules: () => void }) {
               </h1>
             </Reveal>
             <Reveal delay={0.08} className="section-lead">
-              <p>Кухня, авторский бар и кальянное меню. Нажмите на фото блюда или коктейля, чтобы рассмотреть его в полном размере.</p>
+              <p>Кухня, авторский бар, крейзи-меню и кальянная карта. Разворачивайте разделы, чтобы посмотреть позиции, и нажимайте на фото, чтобы рассмотреть их в полном размере.</p>
             </Reveal>
           </div>
 
@@ -201,43 +228,85 @@ function MenuPageInner({ onOpenRules }: { onOpenRules: () => void }) {
             <div className="menu-page-groups">
               {MENU_GROUPS.map((group) => {
                 const items = menu.filter((m) => m.category === group.id);
-                if (!items.length) return null;
+                const isOpen = openGroups.has(group.id);
+                const subgroups = groupMenuItems(items, group.title);
                 return (
-                  <section className="menu-page-group" key={group.id}>
-                    <div className="menu-page-group-head">
-                      <h2>{group.title}</h2>
-                      <span>{group.note}</span>
-                    </div>
-                    <div className="menu-page-grid">
-                      {items.map((item) => (
-                        <article className="menu-card" key={item.id}>
-                          {item.image ? (
-                            <button
-                              type="button"
-                              className="menu-card-media"
-                              onClick={() => openPhoto(item)}
-                              aria-label={`Открыть фото: ${item.name}`}
-                            >
-                              <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
-                              <span className="menu-card-zoom" aria-hidden="true">
-                                <Expand size={16} />
-                              </span>
-                            </button>
-                          ) : (
-                            <div className="menu-card-media menu-card-media--empty" aria-hidden="true">
-                              <UtensilsCrossed size={22} />
-                            </div>
-                          )}
-                          <div className="menu-card-body">
-                            <div className="menu-card-row">
-                              <h3>{item.name}</h3>
-                              {item.price && <span className="menu-card-price">{item.price}</span>}
-                            </div>
-                            {item.description && <p>{item.description}</p>}
+                  <section className={`menu-page-group ${isOpen ? 'is-open' : ''}`} key={group.id}>
+                    <button
+                      type="button"
+                      className="menu-page-group-head menu-accordion-trigger"
+                      aria-expanded={isOpen}
+                      aria-controls={`menu-group-${group.id}`}
+                      onClick={() => toggleGroup(group.id)}
+                    >
+                      <span className="menu-accordion-title">
+                        <h2>{group.title}</h2>
+                        <span>{group.note}</span>
+                      </span>
+                      <span className="menu-accordion-meta">
+                        {items.length ? `${items.length} поз.` : 'Скоро'}
+                        <ChevronDown size={20} className="menu-accordion-icon" aria-hidden="true" />
+                      </span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          id={`menu-group-${group.id}`}
+                          className="menu-accordion-panel"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: 'easeOut' }}
+                        >
+                          <div className="menu-accordion-inner">
+                            {items.length === 0 ? (
+                              <p className="menu-accordion-empty">
+                                Раздел скоро появится. Актуальные позиции уточняйте у администратора.
+                              </p>
+                            ) : (
+                              <div className="menu-page-subgroups">
+                                {subgroups.map((subgroup) => (
+                                  <div className="menu-page-subgroup" key={subgroup.title}>
+                                    <div className="menu-page-subgroup-head">
+                                      <h3>{subgroup.title}</h3>
+                                    </div>
+                                    {SECTION_NOTES[subgroup.title] && (
+                                      <p className="menu-subgroup-note">{SECTION_NOTES[subgroup.title]}</p>
+                                    )}
+                                    <div className="menu-page-grid">
+                                      {subgroup.items.map((item) => (
+                                        <article className={`menu-card ${item.image ? '' : 'menu-card--text'}`} key={item.id}>
+                                          {item.image && (
+                                            <button
+                                              type="button"
+                                              className="menu-card-media"
+                                              onClick={() => openPhoto(item)}
+                                              aria-label={`Открыть фото: ${item.name}`}
+                                            >
+                                              <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+                                              <span className="menu-card-zoom" aria-hidden="true">
+                                                <Expand size={16} />
+                                              </span>
+                                            </button>
+                                          )}
+                                          <div className="menu-card-body">
+                                            <div className="menu-card-row">
+                                              <h3>{item.name}</h3>
+                                              {item.price && <span className="menu-card-price">{item.price}</span>}
+                                            </div>
+                                            {item.description && item.description !== subgroup.title && <p>{item.description}</p>}
+                                          </div>
+                                        </article>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                        </article>
-                      ))}
-                    </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </section>
                 );
               })}

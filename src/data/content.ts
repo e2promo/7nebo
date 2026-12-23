@@ -34,10 +34,11 @@ export interface ShowEvent {
 
 export interface MenuItem {
   id: string;
-  category: 'kitchen' | 'bar' | 'hookah';
+  category: 'kitchen' | 'bar' | 'crazy' | 'hookah';
   name: string;
   description: string;
   price: string;
+  section?: string;
   image?: string;
   isNew?: boolean;
   published?: boolean;

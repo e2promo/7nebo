@@ -39,10 +39,18 @@ function ensureDir() {
 
 function mergeWithSeed(data) {
   const seed = createSeed();
+  const storedMeta = data.meta || {};
+  const currentMenu = Array.isArray(data.menu) ? data.menu : [];
+  const menuById = new Map(currentMenu.map((item) => [item.id, item]));
+  const shouldSeedMenu = storedMeta.menuSeedVersion !== seed.meta.menuSeedVersion;
+  if (shouldSeedMenu) {
+    for (const item of seed.menu) if (!menuById.has(item.id)) menuById.set(item.id, item);
+  }
   return {
     ...seed,
     ...data,
-    meta: { ...seed.meta, ...(data.meta || {}) },
+    ...(shouldSeedMenu ? { menu: [...menuById.values()] } : {}),
+    meta: { ...seed.meta, ...storedMeta, menuSeedVersion: seed.meta.menuSeedVersion },
     settings: {
       telegram: { ...seed.settings.telegram, ...(data.settings?.telegram || {}) },
       analytics: { ...seed.settings.analytics, ...(data.settings?.analytics || {}) },
@@ -91,8 +99,11 @@ async function readRemote() {
     lastRemoteError = `unexpected response: ${JSON.stringify(rows).slice(0, 300)}`;
     throw new Error('Supabase вернул неожиданный формат ответа');
   }
-  cache = rows[0]?.data ? mergeWithSeed(rows[0].data) : createSeed();
+  const stored = rows[0]?.data;
+  const previousMenuSeedVersion = stored?.meta?.menuSeedVersion;
+  cache = stored ? mergeWithSeed(stored) : createSeed();
   remoteReady = true;
+  if (stored && previousMenuSeedVersion !== cache.meta.menuSeedVersion) await pushRemote();
   return { cache, exists: rows.length > 0 };
 }
 
@@ -132,6 +143,7 @@ export function loadDb() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
     cache = mergeWithSeed(parsed);
+    if (parsed.meta?.menuSeedVersion !== cache.meta.menuSeedVersion) persist();
   } catch (err) {
     console.error('[db] Не удалось прочитать db.json, создаю резервную копию и новый файл:', err.message);
     try {

@@ -8,6 +8,7 @@ import { CocktailVideo } from '../ui/CocktailVideo';
 const MENU_GROUPS: { id: MenuItem['category']; title: string; note: string }[] = [
   { id: 'kitchen', title: 'Кухня', note: 'Европейская и паназиатская' },
   { id: 'bar', title: 'Бар', note: 'Авторские коктейли' },
+  { id: 'crazy', title: 'Крейзи-меню', note: 'После 22:00' },
   { id: 'hookah', title: 'Кальянное меню', note: 'До и после 22:00' },
 ];
 
