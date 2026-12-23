@@ -83,7 +83,7 @@ export function RestaurantBar({ menu }: { menu: MenuItem[] }) {
                                   <div className="menu-item-row">
                                     <strong>{item.name}</strong>
                                     <i aria-hidden="true" />
-                                    {item.price && <span className="menu-item-price">{item.price}</span>}
+                                    {item.price && <span className="menu-item-price">{item.price.replace(/\s*₽\s*$/u, '')}</span>}
                                   </div>
                                   {item.description && <p>{item.description}</p>}
                                 </div>

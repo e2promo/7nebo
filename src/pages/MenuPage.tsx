@@ -35,6 +35,11 @@ const SECTION_NOTES: Record<string, string> = {
   'Аква-шоу': 'За панорамным стеклом. За аква-шоу гости наблюдают из зоны просмотра.',
 };
 
+/** Убирает знак рубля из старых CMS-записей: в меню цены показываем без «₽». */
+function formatMenuPrice(price?: string): string {
+  return (price || '').replace(/\s*₽\s*$/u, '').trim();
+}
+
 function groupMenuItems(items: MenuItem[], fallback: string) {
   const groups = new Map<string, MenuItem[]>();
   for (const item of items) {
@@ -129,7 +134,7 @@ function MenuPhotoLightbox({
                 <figcaption>
                   <span>{MENU_GROUPS.find((g) => g.id === current.category)?.title || 'Меню'}</span>
                   <p>{current.name}</p>
-                  {current.price && <em>{current.price}</em>}
+                  {current.price && <em>{formatMenuPrice(current.price)}</em>}
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
@@ -303,7 +308,7 @@ function MenuPageInner({ onOpenRules }: { onOpenRules: () => void }) {
                                           <div className="menu-card-body">
                                             <div className="menu-card-row">
                                               <h3>{item.name}</h3>
-                                              {item.price && <span className="menu-card-price">{item.price}</span>}
+                                              {item.price && <span className="menu-card-price">{formatMenuPrice(item.price)}</span>}
                                             </div>
                                             {item.description && item.description !== subgroup.title && <p>{item.description}</p>}
                                           </div>
