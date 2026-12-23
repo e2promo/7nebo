@@ -2637,6 +2637,13 @@
 
 .menu-page-head .eyebrow { margin-bottom: 16px; }
 
+.menu-page-currency {
+  margin: -18px 0 28px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
 .menu-page-groups {
   display: flex;
   flex-direction: column;
