@@ -368,6 +368,34 @@ function cleanEvent(body, existing = {}) {
   };
 }
 
+/** Имя файла, загруженного через админку (media-*.ext), или null для статических картинок. */
+function uploadNameFromUrl(url) {
+  const clean = String(url || '').split('?')[0].split('#')[0];
+  const match = clean.match(/(?:^|\/)(media-[a-z0-9.-]+\.(?:jpe?g|png|webp|gif|avif|mp4|webm|mov))$/i);
+  return match ? match[1] : null;
+}
+
+/** Удаляет старый загруженный файл, если он больше нигде не используется. */
+async function deleteUploadIfUnused(url, db) {
+  const name = uploadNameFromUrl(url);
+  if (!name) return;
+  const used = [
+    ...db.events.flatMap((event) => [event.image, event.video]),
+    ...db.gallery.flatMap((item) => [item.url, item.poster]),
+    ...db.menu.map((item) => item.image),
+  ].some((value) => uploadNameFromUrl(value) === name);
+  if (used) return;
+  try {
+    if (REMOTE_DB) await storageDelete(name);
+    else {
+      const file = path.join(UPLOADS_DIR, name);
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+    }
+  } catch (err) {
+    console.error('[cleanup] Не удалось удалить старый файл:', err.message);
+  }
+}
+
 app.get('/api/admin/events', requireAdmin, (_req, res) => {
   const db = loadDb();
   res.json({ events: [...db.events].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) });
@@ -384,6 +412,7 @@ app.post('/api/admin/events', requireAdmin, asyncH(async (req, res) => {
 app.patch('/api/admin/events/:id', requireAdmin, asyncH(async (req, res) => {
   let updated = null;
   let errors = null;
+  let oldUrls = [];
   await mutate((db) => {
     const e = db.events.find((x) => x.id === req.params.id);
     if (!e) return;
@@ -392,24 +421,31 @@ app.patch('/api/admin/events/:id', requireAdmin, asyncH(async (req, res) => {
       errors = result.errors;
       return;
     }
+    oldUrls = [e.image, e.video];
     Object.assign(e, result.data, { updatedAt: nowIso() });
     updated = e;
   });
   if (errors) return res.status(422).json({ error: 'Проверьте поля события.', fields: errors });
   if (!updated) return res.status(404).json({ error: 'Событие не найдено.' });
+  // Заменённые постер/видео удаляем, чтобы прежняя афиша не оставалась в хранилище.
+  const fresh = loadDb();
+  for (const url of oldUrls) {
+    if (url && url !== updated.image && url !== updated.video) await deleteUploadIfUnused(url, fresh);
+  }
   res.json({ ok: true, event: updated });
 }));
 
 app.delete('/api/admin/events/:id', requireAdmin, asyncH(async (req, res) => {
-  let removed = false;
+  let removed = null;
   await mutate((db) => {
     const idx = db.events.findIndex((x) => x.id === req.params.id);
     if (idx >= 0) {
-      db.events.splice(idx, 1);
-      removed = true;
+      removed = db.events.splice(idx, 1)[0];
     }
   });
   if (!removed) return res.status(404).json({ error: 'Событие не найдено.' });
+  const fresh = loadDb();
+  for (const url of [removed.image, removed.video]) await deleteUploadIfUnused(url, fresh);
   res.json({ ok: true });
 }));
 
@@ -793,7 +829,20 @@ if (!DEV) {
     );
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api')) return next();
-      let html = fs.readFileSync(INDEX, 'utf8').replaceAll('__SITE_URL__', SITE_URL);
+      let initialEvents = [];
+      try {
+        const db = loadDb();
+        initialEvents = db.events
+          .filter((e) => e.published)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
+      } catch {
+        /* если БД временно недоступна, клиент загрузит афишу через /api/content */
+      }
+      const eventsJson = JSON.stringify(initialEvents).replace(/</g, '\\u003c');
+      let html = fs
+        .readFileSync(INDEX, 'utf8')
+        .replaceAll('__SITE_URL__', SITE_URL)
+        .replace('/*__INITIAL_EVENTS__*/[]', eventsJson);
       res.setHeader('Cache-Control', 'no-cache');
       res.type('html').send(html);
     });

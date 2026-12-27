@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FALLBACK_EVENTS, FALLBACK_GALLERY, type SiteContent } from '../data/content';
+import { FALLBACK_EVENTS, FALLBACK_GALLERY, type ShowEvent, type SiteContent } from '../data/content';
 import { api } from '../lib/api';
 import { initAnalytics, trackPageView } from '../lib/analytics';
 import { BookingProvider } from '../context/BookingContext';
@@ -23,8 +23,19 @@ import { FAQ } from '../components/sections/FAQ';
 import { FinalCta } from '../components/sections/FinalCta';
 import { RulesModal } from '../components/ui/RulesModal';
 
+declare global {
+  interface Window {
+    __INITIAL_EVENTS__?: ShowEvent[];
+  }
+}
+
+const INITIAL_EVENTS =
+  typeof window !== 'undefined' && Array.isArray(window.__INITIAL_EVENTS__) && window.__INITIAL_EVENTS__.length
+    ? window.__INITIAL_EVENTS__
+    : FALLBACK_EVENTS;
+
 const INITIAL_CONTENT: SiteContent = {
-  events: FALLBACK_EVENTS,
+  events: INITIAL_EVENTS,
   menu: [],
   gallery: FALLBACK_GALLERY,
   analytics: {},
