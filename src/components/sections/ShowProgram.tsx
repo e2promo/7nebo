@@ -42,6 +42,7 @@ function EventMedia({ event }: { event: ShowEvent }) {
     if (!event.video) return;
     const node = ref.current;
     if (!node) return;
+    node.load();
     if (typeof IntersectionObserver === 'undefined') {
       void node.play().catch(() => undefined);
       return;
@@ -62,6 +63,7 @@ function EventMedia({ event }: { event: ShowEvent }) {
   }
   return (
     <video
+      key={event.video}
       ref={ref}
       src={event.video}
       poster={event.image}
@@ -136,7 +138,7 @@ function EventLightbox({ event, onClose }: { event: ShowEvent | null; onClose: (
             >
               {event.video ? (
                 <video
-                  key={event.id}
+                  key={`${event.id}-${event.video}`}
                   className="lightbox-media event-lightbox-media"
                   src={event.video}
                   poster={event.image}
