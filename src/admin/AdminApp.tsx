@@ -939,7 +939,23 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
         {events.map((ev) => (
           <article className={`admin-card ${!ev.published ? 'is-hidden' : ''}`} key={ev.id}>
             <div className="admin-card-media">
-              <img src={ev.image} alt="" loading="lazy" />
+              {ev.video ? (
+                <video
+                  src={ev.video}
+                  poster={ev.image}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  onMouseEnter={(e) => void e.currentTarget.play().catch(() => undefined)}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.pause();
+                    e.currentTarget.currentTime = 0;
+                  }}
+                />
+              ) : (
+                <img src={ev.image} alt="" loading="lazy" />
+              )}
               {ev.video && <span className="admin-media-type">Видео</span>}
               {!ev.published && <span className="admin-card-draft">Черновик</span>}
             </div>

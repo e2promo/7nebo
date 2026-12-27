@@ -931,7 +931,8 @@
   overflow: hidden;
 }
 
-.admin-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.admin-card-media img,
+.admin-card-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .admin-card-draft {
   position: absolute;
