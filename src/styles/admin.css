@@ -928,6 +928,7 @@
 .admin-card-media {
   position: relative;
   aspect-ratio: 1.5;
+  background: #000;
   overflow: hidden;
 }
 

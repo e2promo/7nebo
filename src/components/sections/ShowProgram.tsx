@@ -66,11 +66,10 @@ function EventMedia({ event }: { event: ShowEvent }) {
       key={event.video}
       ref={ref}
       src={event.video}
-      poster={event.image}
       muted
       loop
       playsInline
-      preload="none"
+      preload="metadata"
       aria-label={event.title}
     />
   );
@@ -141,7 +140,6 @@ function EventLightbox({ event, onClose }: { event: ShowEvent | null; onClose: (
                   key={`${event.id}-${event.video}`}
                   className="lightbox-media event-lightbox-media"
                   src={event.video}
-                  poster={event.image}
                   controls
                   autoPlay
                   playsInline

@@ -942,11 +942,10 @@ function EventsTab({ events, setEvents, run, refreshOverview, uploads, onUploade
               {ev.video ? (
                 <video
                   src={ev.video}
-                  poster={ev.image}
                   muted
                   loop
                   playsInline
-                  preload="metadata"
+                  preload="auto"
                   onMouseEnter={(e) => void e.currentTarget.play().catch(() => undefined)}
                   onMouseLeave={(e) => {
                     e.currentTarget.pause();
